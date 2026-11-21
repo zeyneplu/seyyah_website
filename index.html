@@ -4,18 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Seyyah Society</title>
-  <meta name="description" content="Seyyah Society — a society of curious travelers. Trips, walks and stories." />
-  <meta name="theme-color" content="#f4ecdf" />
+  <meta name="description" content="Seyyah Society — a supporting space for Muslim women in Dallas: meaningful dialogue and fun activities." />
+  <meta name="theme-color" content="#F5F8FC" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 
-  <!-- Fonts: Fraunces (headings), Inter (body), Caveat (handwriting accents) -->
+  <!-- Fonts (context/REQUIREMENTS.md §3): logo serif, flyer script, clean sans, Arabic naskh -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" />
 
   <link rel="stylesheet" href="css/style.css" />
 
-  <!-- Theme is applied before paint so the page doesn't flash the wrong colours. -->
+  <!-- Apply the saved theme before the page paints, so it doesn't flash. -->
   <script>
     try {
       var t = localStorage.getItem("seyyah-theme");
@@ -27,32 +27,28 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- ===================== TOP BAR (FR-1.1 – FR-1.3) ===================== -->
+  <!-- ===================== TOP BAR (FR-1.1, FR-1.2) ===================== -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="#top" aria-label="Back to top">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2" />
-          <path d="M16 4 L19 16 L16 28 L13 16 Z" fill="var(--accent)" />
-          <circle cx="16" cy="16" r="2" fill="currentColor" />
-        </svg>
+      <a class="brand" href="#top">
+        <img class="brand-logo" src="assets/logo.png" alt="" width="40" height="40" />
         <span class="brand-name" data-bind="site.name">Seyyah Society</span>
       </a>
 
-      <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">
+      <button class="icon-btn menu-toggle" aria-expanded="false" aria-controls="nav-links">
         <span class="sr-only">Menu</span>
         <span class="menu-bars" aria-hidden="true"></span>
       </button>
 
       <nav id="nav-links" class="nav-links" aria-label="Sections">
         <a href="#about">About</a>
-        <a href="#journeys">Journeys</a>
-        <a href="#next">Where next?</a>
-        <a href="#crew">Crew</a>
+        <a href="#highlights">Highlights</a>
+        <a href="#gatherings">Gatherings</a>
+        <a href="#moon">Moon</a>
         <a href="#join" class="nav-cta">Join</a>
       </nav>
 
-      <button class="theme-toggle" type="button" aria-label="Switch colour theme">
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme">
         <span class="theme-icon" aria-hidden="true"></span>
       </button>
     </div>
@@ -63,175 +59,202 @@
     <section id="top" class="hero">
       <div class="container hero-grid">
         <div class="hero-text">
-          <p class="definition reveal">
-            <span class="def-word" data-bind="site.definition.word"></span>
-            <span class="def-kind" data-bind="site.definition.kind"></span>
-            <span class="def-meaning" data-bind="site.definition.meaning"></span>
+          <p class="greeting reveal">
+            <span class="greeting-ar" lang="ar" dir="rtl" data-bind="site.greeting.arabic"></span>
+            <span class="greeting-en" data-bind="site.greeting.meaning"></span>
           </p>
           <h1 class="hero-title reveal" data-bind="site.name"></h1>
-          <p class="hero-tagline reveal" data-bind="site.tagline"></p>
+          <p class="hero-bio reveal"><span aria-hidden="true">🌙 </span><span data-bind="site.bio"></span><span aria-hidden="true"> 💙</span></p>
+          <p class="hero-location reveal"><span aria-hidden="true">📍</span> <span data-bind="site.location"></span></p>
           <div class="hero-actions reveal">
-            <a class="btn btn-primary" href="#journeys">See our journeys</a>
-            <a class="btn btn-ghost" href="#join">Join the crew</a>
+            <a class="btn btn-primary join-link" href="#" target="_blank" rel="noopener">Join the sisterhood</a>
+            <a class="btn btn-ghost" href="#gatherings">Upcoming gatherings</a>
           </div>
           <p class="next-badge reveal" id="next-badge" hidden></p>
         </div>
 
-        <!-- Interactive compass (FR-2.3). Needle rotates via JS. -->
-        <div class="compass-wrap reveal" aria-hidden="true">
-          <svg class="compass" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="96" class="c-ring-outer" />
-            <circle cx="100" cy="100" r="82" class="c-ring" />
-            <g class="c-ticks" id="compass-ticks"></g>
-            <g class="c-rose">
-              <path d="M100 44 L107 100 L100 156 L93 100 Z" class="c-rose-main" />
-              <path d="M44 100 L100 93 L156 100 L100 107 Z" class="c-rose-main" />
-              <path d="M62 62 L103 97 L138 138 L97 103 Z" class="c-rose-minor" />
-              <path d="M138 62 L103 103 L62 138 L97 97 Z" class="c-rose-minor" />
-            </g>
-            <text x="100" y="37" class="c-letter">N</text>
-            <text x="167" y="105" class="c-letter">E</text>
-            <text x="100" y="173" class="c-letter">S</text>
-            <text x="33" y="105" class="c-letter">W</text>
-            <g id="needle" class="c-needle">
-              <path d="M100 50 L106 100 L94 100 Z" class="c-needle-n" />
-              <path d="M100 150 L106 100 L94 100 Z" class="c-needle-s" />
-              <circle cx="100" cy="100" r="6" class="c-hub" />
-            </g>
-          </svg>
-          <p class="compass-hint">move your cursor — I'll find you</p>
-        </div>
-      </div>
+        <!-- "The logo, alive" (FR-2.1, FR-2.2): drawn in SVG, animated by main.js -->
+        <figure class="porthole-wrap reveal" aria-hidden="true">
+          <svg class="porthole" id="porthole" viewBox="0 0 400 400">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" class="sky-top" />
+                <stop offset="1" class="sky-bottom" />
+              </linearGradient>
+              <clipPath id="circle-clip"><circle cx="200" cy="200" r="170" /></clipPath>
+              <mask id="crescent-mask">
+                <circle cx="118" cy="128" r="30" fill="#fff" />
+                <circle cx="133" cy="116" r="27" fill="#000" />
+              </mask>
+              <path id="ring-path" d="M200 200 m-186 0 a186 186 0 1 1 372 0 a186 186 0 1 1 -372 0" />
+            </defs>
 
-      <!-- Stats strip (FR-2.5) -->
-      <div class="container">
-        <dl class="stats reveal" id="stats"></dl>
+            <!-- rotating ring of text around the scene -->
+            <g class="ring-text">
+              <text><textPath href="#ring-path" id="ring-text"></textPath></text>
+            </g>
+
+            <g clip-path="url(#circle-clip)">
+              <rect width="400" height="400" fill="url(#sky)" />
+              <g id="stars" class="stars"></g>
+              <circle cx="118" cy="128" r="30" class="moon" mask="url(#crescent-mask)" />
+              <path id="wave-back" class="wave wave-back" />
+              <path id="wave-mid" class="wave wave-mid" />
+              <!-- paper boat, like the one in the logo -->
+              <g id="boat" class="boat">
+                <path d="M-52 4 L-12 -50 L4 4 Z" class="sail sail-back" />
+                <path d="M-6 4 L46 -84 L40 4 Z" class="sail" />
+                <path d="M-70 4 L70 4 L48 28 L-48 28 Z" class="hull" />
+              </g>
+              <path id="wave-front" class="wave wave-front" />
+            </g>
+            <circle cx="200" cy="200" r="170" class="porthole-rim" />
+          </svg>
+          <figcaption class="porthole-caption" data-bind="site.definition"></figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- ===================== ABOUT / POSTCARDS (FR-3) ===================== -->
+    <!-- Motto banner (FR-2.6): the society's own words, gently scrolling -->
+    <div class="motto">
+      <svg class="wave-divider" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 40 L0 20 Q 180 0 360 20 T 720 20 T 1080 20 T 1440 20 L1440 40 Z" />
+      </svg>
+      <div class="motto-track" id="motto-track"></div>
+    </div>
+
+    <!-- ===================== ABOUT / PILLARS (FR-3) ===================== -->
     <section id="about" class="section">
       <div class="container">
         <header class="section-head reveal">
-          <p class="eyebrow">Chapter I</p>
-          <h2>Who we are</h2>
-          <p class="lead" data-bind="about.intro"></p>
+          <p class="eyebrow">who we are</p>
+          <h2>A space for sisters</h2>
         </header>
-        <ul class="postcards" id="postcards"></ul>
+        <ul class="pillars" id="pillars"></ul>
       </div>
     </section>
 
-    <!-- ===================== JOURNEYS / ROUTE (FR-4) ===================== -->
-    <section id="journeys" class="section section-alt">
+    <!-- ===================== HIGHLIGHTS (FR-4) ===================== -->
+    <section id="highlights" class="section section-alt">
       <div class="container">
         <header class="section-head reveal">
-          <p class="eyebrow">Chapter II</p>
-          <h2>The route so far</h2>
-          <p class="lead">Scroll to travel. Every pin is a journey — tap one to open the logbook.</p>
-          <div class="filters" role="group" aria-label="Filter journeys" id="filters">
+          <p class="eyebrow">what we do</p>
+          <h2>Our highlights</h2>
+          <p class="lead">Tap a circle to watch the story.</p>
+        </header>
+        <ul class="highlight-row" id="highlight-row"></ul>
+      </div>
+    </section>
+
+    <!-- ===================== GATHERINGS / FLYER WALL (FR-5) ===================== -->
+    <section id="gatherings" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">come along</p>
+          <h2>Gatherings</h2>
+          <div class="filters" role="group" aria-label="Filter gatherings" id="filters">
             <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="chip" data-filter="past" aria-pressed="false">Visited</button>
             <button type="button" class="chip" data-filter="upcoming" aria-pressed="false">Upcoming</button>
+            <button type="button" class="chip" data-filter="past" aria-pressed="false">Past</button>
           </div>
         </header>
-
-        <div class="route" id="route">
-          <svg class="route-svg" id="route-svg" aria-hidden="true">
-            <path class="route-line-bg" id="route-bg" />
-            <path class="route-line" id="route-line" />
-            <g class="traveler" id="traveler">
-              <circle r="14" />
-              <text text-anchor="middle" dominant-baseline="central">⛵</text>
-            </g>
-          </svg>
-          <ol class="stops" id="stops"></ol>
-          <p class="route-empty" id="route-empty" hidden>No journeys here yet — the map is waiting.</p>
-        </div>
+        <p class="swipe-hint" aria-hidden="true">swipe to see more →</p>
+        <ul class="flyer-wall" id="flyer-wall"></ul>
+        <p class="empty-note" id="flyer-empty" hidden>New gatherings are being planned — follow us on Instagram to hear first.</p>
       </div>
     </section>
 
-    <!-- ===================== WHERE NEXT? (FR-5) ===================== -->
-    <section id="next" class="section">
+    <!-- ===================== TONIGHT'S MOON (FR-6) ===================== -->
+    <section id="moon" class="section section-alt" hidden>
       <div class="container">
-        <div class="spinner-card reveal">
-          <div>
-            <p class="eyebrow">Chapter III</p>
-            <h2>Where should we go next?</h2>
-            <p class="lead">Can't decide? Let the compass pick a destination from our wish list.</p>
-            <div class="spinner-actions">
-              <button type="button" class="btn btn-primary" id="spin-btn">Spin the compass</button>
-              <a class="btn btn-ghost" id="suggest-link" href="#">Suggest your own</a>
-            </div>
-          </div>
-          <div class="spinner-result" id="spin-result" aria-live="polite">
-            <span class="spin-emoji" aria-hidden="true">🧭</span>
-            <span class="spin-place">?</span>
-            <span class="spin-why">Press the button and see where we land.</span>
+        <div class="moon-card reveal">
+          <svg class="moon-phase" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" class="moon-dark" />
+            <path id="moon-lit" class="moon-lit" />
+          </svg>
+          <div class="moon-text">
+            <p class="eyebrow">tonight's moon</p>
+            <h2 id="hijri-date"></h2>
+            <p class="moon-greeting" id="moon-greeting" hidden></p>
+            <ul class="countdowns" id="countdowns"></ul>
+            <p class="moon-note" data-bind="occasions.note"></p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================== CREW / STAMPS (FR-6) ===================== -->
-    <section id="crew" class="section section-alt">
+    <!-- ===================== TEAM (FR-7, optional) ===================== -->
+    <section id="team" class="section" hidden>
       <div class="container">
         <header class="section-head reveal">
-          <p class="eyebrow">Chapter IV</p>
-          <h2>The crew</h2>
-          <p class="lead">The people who plan the routes, carry the maps and tell the stories.</p>
+          <p class="eyebrow">the board</p>
+          <h2>Meet the team</h2>
         </header>
-        <ul class="stamps" id="stamps"></ul>
+        <ul class="team" id="team-list"></ul>
       </div>
     </section>
 
-    <!-- ===================== JOIN / BOARDING PASS (FR-7) ===================== -->
+    <!-- ===================== JOIN / INVITATION (FR-8) ===================== -->
     <section id="join" class="section">
       <div class="container">
-        <article class="pass reveal" aria-labelledby="pass-title">
-          <div class="pass-main">
-            <p class="pass-airline"><span data-bind="site.name"></span> · Boarding pass</p>
-            <h2 id="pass-title">Come travel with us</h2>
-            <dl class="pass-fields">
-              <div><dt>Passenger</dt><dd>You</dd></div>
-              <div><dt>From</dt><dd>Curiosity</dd></div>
-              <div><dt>To</dt><dd>Everywhere</dd></div>
-              <div><dt>Boarding</dt><dd data-bind="meetings.when"></dd></div>
-              <div class="wide"><dt>Gate</dt><dd data-bind="meetings.where"></dd></div>
-            </dl>
-            <div class="pass-actions">
-              <a class="btn btn-primary" id="join-btn" href="#" target="_blank" rel="noopener">Join the crew</a>
-              <a class="btn btn-ghost" id="email-btn" href="#"></a>
-            </div>
-          </div>
-          <div class="pass-stub" aria-hidden="true">
-            <span class="stub-label">Seat</span>
-            <span class="stub-seat">∞</span>
-            <span class="barcode"></span>
+        <article class="invite reveal" aria-labelledby="invite-title">
+          <p class="invite-small">You are invited to</p>
+          <h2 id="invite-title" class="invite-title">join the sisterhood</h2>
+          <dl class="invite-details" id="invite-details"></dl>
+          <div class="invite-actions">
+            <a class="btn btn-primary join-link" href="#" target="_blank" rel="noopener">RSVP · Join us</a>
+            <a class="btn btn-ghost insta-link" href="#" target="_blank" rel="noopener">Follow @seyyah.society</a>
+            <a class="btn btn-ghost" id="email-link" href="#" hidden></a>
           </div>
         </article>
       </div>
     </section>
   </main>
 
-  <!-- ========================= FOOTER (FR-1.4) ========================= -->
+  <!-- ========================= FOOTER (FR-1.3) ========================= -->
   <footer class="footer">
     <div class="container footer-inner">
-      <p>© <span id="year"></span> <span data-bind="site.name"></span> · made with curiosity</p>
-      <ul class="socials" id="socials"></ul>
+      <img class="footer-logo" src="assets/logo.png" alt="" width="56" height="56" />
+      <div>
+        <p>© <span id="year"></span> <span data-bind="site.name"></span></p>
+        <p class="partners" id="partners"></p>
+      </div>
+      <a class="insta-link footer-insta" href="#" target="_blank" rel="noopener">Instagram ↗</a>
     </div>
   </footer>
 
-  <!-- Journey detail dialog (FR-4.5) -->
-  <dialog class="logbook" id="logbook" aria-labelledby="logbook-title">
-    <form method="dialog" class="logbook-close-form">
-      <button class="logbook-close" aria-label="Close">×</button>
-    </form>
-    <p class="logbook-emoji" id="logbook-emoji" aria-hidden="true"></p>
-    <p class="logbook-date" id="logbook-date"></p>
-    <h3 id="logbook-title"></h3>
-    <p class="logbook-place" id="logbook-place"></p>
-    <p id="logbook-desc"></p>
-    <a class="btn btn-primary" id="logbook-link" href="#" target="_blank" rel="noopener" hidden>Open link</a>
+  <!-- Story viewer (FR-4.2) -->
+  <dialog class="story" id="story" aria-labelledby="story-title">
+    <div class="story-bars" id="story-bars"></div>
+    <div class="story-head">
+      <img src="assets/logo.png" alt="" width="32" height="32" />
+      <p id="story-title"></p>
+      <button type="button" class="story-btn" id="story-pause" aria-label="Pause">❚❚</button>
+      <button type="button" class="story-btn" id="story-close" aria-label="Close">×</button>
+    </div>
+    <div class="story-body" aria-live="polite">
+      <p class="story-cover" id="story-cover" aria-hidden="true"></p>
+      <h3 id="story-heading"></h3>
+      <p id="story-text"></p>
+    </div>
+    <button type="button" class="story-nav story-prev" id="story-prev" aria-label="Previous"></button>
+    <button type="button" class="story-nav story-next" id="story-next" aria-label="Next"></button>
+  </dialog>
+
+  <!-- Gathering details (FR-5.4, FR-5.5) -->
+  <dialog class="details" id="details" aria-labelledby="details-title">
+    <form method="dialog" class="details-close-form"><button class="details-close" aria-label="Close">×</button></form>
+    <p class="details-status" id="details-status"></p>
+    <h3 id="details-title"></h3>
+    <dl class="details-list">
+      <div><dt>When</dt><dd id="details-when"></dd></div>
+      <div><dt>Where</dt><dd id="details-where"></dd></div>
+    </dl>
+    <p id="details-desc"></p>
+    <div class="details-actions">
+      <button type="button" class="btn btn-primary" id="details-ics" hidden>Add to calendar</button>
+      <a class="btn btn-ghost" id="details-link" href="#" target="_blank" rel="noopener" hidden>More info</a>
+    </div>
   </dialog>
 
   <!-- Content first, then behaviour. -->

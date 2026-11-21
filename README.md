@@ -1,38 +1,40 @@
 # Seyyah Society — website
 
-A one-page, interactive website for Seyyah Society, styled like a traveler's journal.
+The website of **Seyyah Society** (@seyyah.society): a supporting space for Muslim women in Dallas,
+for meaningful dialogue and fun activities. Its look comes straight from the Instagram feed:
+the round powder-blue logo with the paper boat and crescent, navy & gold, and flyer-style designs.
+
 It is plain HTML + CSS + JavaScript: **no framework, no build step, nothing to install.**
 
-- What the site must do: [`context/REQUIREMENTS.md`](context/REQUIREMENTS.md)
-- What to edit for updates: [`js/content.js`](js/content.js), and usually nothing else
+- What the site must do: [`context/REQUIREMENTS.md`](context/REQUIREMENTS.md) (includes the brand sheet)
+- What you edit for updates: [`js/content.js`](js/content.js), and usually nothing else
 
 ---
 
 ## Quick start
 
-1. Open `index.html` in your browser by double-clicking it. That's it.
+1. Open `index.html` in your browser by double-clicking it.
 2. To see your edits, save the file and refresh the browser.
 
-Optional: run a tiny local web server (closer to how the real site behaves):
+Optional local server, closer to the real hosting:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
-
-## Everyday updates (90% of your work)
-
-Everything below happens in **`js/content.js`**.
+## Everyday updates (all in `js/content.js`)
 
 | I want to… | Do this |
 |---|---|
-| Add a trip/event | Copy one `{ ... }` block inside `journeys`, paste it, change the fields. Date format: `"YYYY-MM-DD"`. |
-| Mark a trip as done | Nothing! The site compares the date with today and stamps it **Visited** automatically. |
-| Add a crew member | Copy a block inside `team`. For a photo, put `ayse.jpg` in `assets/` and add `photo: "assets/ayse.jpg"`. |
-| Change the sign-up form | Change `site.joinUrl`. |
-| Change meeting time/place | Change `meetings.when` / `meetings.where`. |
-| Add destination ideas | Add blocks to `ideas`. |
+| Announce a new gathering | Copy one `{ ... }` block in `events`, paste it, change the fields. `date: "YYYY-MM-DD"`, `time: "18:00-21:00"` (24-hour, optional). |
+| Pick the flyer design | Set `theme` to one of `sea`, `botanical`, `night`, `sky`, `toile`, `gingham`, `candy`, `dawn`, `lantern`, `blush`. Pick the one closest to your Instagram flyer. |
+| Mark an event as done | Nothing! Once the date passes, it moves to "Past" on its own, and the "Next" ribbon moves too. |
+| Edit a highlight story | Change the `slides` of an entry in `highlights`. |
+| Show the team | Add people to `team`. With an empty list the section stays hidden. |
+| Change the sign-up form | `site.joinUrl` |
+
+**Privacy rule (NFR-4.3):** never write a private address (a sister's house, the Itikaf location).
+Write `"Shared in our WhatsApp"` instead.
 
 Before you push, check your edits:
 
@@ -40,31 +42,32 @@ Before you push, check your edits:
 node scripts/check-content.mjs
 ```
 
-It tells you, in plain English, if a comma, a date or a field is wrong. The same check runs
-automatically on GitHub, and a broken `content.js` never gets published.
+It explains problems in plain English: bad dates, wrong time format, unknown flyer theme, missing fields.
+GitHub runs the same check, so a broken `content.js` never gets published.
 
 ## Changing the look
 
-All colours, fonts and spacing are **design tokens** at the top of `css/style.css`
-(`--accent`, `--teal`, `--bg`, …). Change a token once and the whole site follows.
-The dark theme ("night voyage") has its own token block just below.
+- Page colours and fonts: the **design tokens** at the top of `css/style.css` (`--ink`, `--primary`, `--gold`, …).
+  Day mode is the first block, and night mode (Itikaf navy & gold) is the block below it.
+- Flyer designs: the `.flyer--<theme>` rules in part 6 of `css/style.css`. To add a new theme, add a rule
+  there and add its name to `THEMES` in `scripts/check-content.mjs`.
+- Logo: `assets/logo.png` (currently a small crop from Instagram; replace it with the original file).
 
 ## How the code is organised
 
 ```
-index.html                 the page skeleton: one <section> per chapter
-css/style.css              all styling, in numbered parts (see the top of the file)
+index.html                 page skeleton: one <section> per part of the page
+css/style.css              all styling, in numbered parts
 js/content.js              ← ALL CONTENT
-js/main.js                 reads content.js and builds and animates the page
+js/main.js                 turns content into page elements, plus all interactions
 scripts/check-content.mjs  content validator
-assets/                    favicon and photos
-context/REQUIREMENTS.md    the requirements sheet: what the site must do
+assets/                    logo, favicon, photos
+context/REQUIREMENTS.md    requirements + brand sheet (the source of truth)
 .github/workflows/pages.yml  automatic publishing to GitHub Pages
 ```
 
-The important idea is the **separation of content and behaviour**. `content.js` is *data*,
-`main.js` is *logic* that turns data into page elements, and `style.css` is *presentation*.
-This is the same principle large frameworks are built on, and here you can see it with no magic in between.
+The key idea is the **separation of content, logic and presentation**: `content.js` holds the data,
+`main.js` holds the logic, and `style.css` holds the presentation. Frameworks like React are built on the same idea.
 
 ## Publishing (one-time setup)
 
@@ -72,23 +75,20 @@ This is the same principle large frameworks are built on, and here you can see i
 2. Merge into `main`. The workflow checks `content.js`, then publishes.
 3. The site appears at `https://<your-username>.github.io/seyyah_website/`.
 
-On pull requests the workflow only runs the content check, so you can see problems before merging.
-
 ## Things worth learning from this code
 
-If you want to understand how it works, these are the interesting parts, in the order they appear in `js/main.js`:
+These are the interesting parts of `js/main.js`, in order:
 
-1. **`h()` helper.** It builds HTML elements safely with `textContent` instead of `innerHTML`, which prevents broken markup and injection bugs.
-2. **Data preparation.** Sorting journeys by date and deriving `past` / `next` / `upcoming` from today means you store *facts* (dates), not *conclusions* (status). Derived data never goes out of date.
-3. **The route.** It measures the pins' positions with `getBoundingClientRect()`, joins them with cubic Bézier curves (`C` commands in an SVG path), then animates them with `stroke-dashoffset` plus `getPointAtLength()` for the moving boat.
-4. **The compass.** It uses `Math.atan2` to turn a mouse position into an angle, and *linear interpolation* (`current += diff * 0.08`) for smooth motion.
-5. **IntersectionObserver.** It reveals sections efficiently as they scroll into view.
-6. **Accessibility.** It uses `aria-pressed`, `aria-live`, the native `<dialog>`, keyboard focus styles and `prefers-reduced-motion`.
+1. **`h()` helper.** It builds HTML safely with `textContent`, never `innerHTML`, which prevents injection bugs.
+2. **Derived data.** You store *facts* (dates), and the code derives *conclusions* (next / upcoming / past). Derived data can never go stale.
+3. **The porthole.** Its waves are SVG paths built from repeated Bézier curves (`Q` and `T` commands) and slid by exactly one wavelength, which makes the loop seamless. The boat follows your cursor with *linear interpolation*.
+4. **The story viewer.** It's a small *state machine* (`hi` = highlight, `si` = slide) driven by `requestAnimationFrame`.
+5. **The `.ics` file.** It generates a standard calendar file in the browser and downloads it with a `Blob`, with no server needed.
+6. **The moon.** It uses the browser's built-in Hijri calendar (`Intl.DateTimeFormat` with `islamic-umalqura`) and draws the moon phase from half a circle plus half an ellipse.
+7. **Accessibility.** It uses the native `<dialog>`, `aria-pressed`, `aria-live`, `lang="ar" dir="rtl"`, and `prefers-reduced-motion`.
 
 ## Working with Claude Code
 
-`CLAUDE.md` holds the project rules Claude Code follows. A good request looks like:
+`CLAUDE.md` holds the project rules. Good requests start with the requirement:
 
-> "Add FR-8 to the requirements: a photo gallery per journey. Then implement it."
-
-Start with the requirement, then the code, so the requirements sheet stays the source of truth.
+> "Add FR-9 to the requirements: a photo gallery for past gatherings. Then implement it."

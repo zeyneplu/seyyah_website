@@ -2,122 +2,208 @@
    SEYYAH SOCIETY — SITE CONTENT
    --------------------------------------------------------------------------
    This is the ONLY file you need to edit for day-to-day updates.
-   Change text, add a journey, add a crew member — save — refresh the page.
+   Save → refresh the page → done.
 
    Rules of thumb:
    • Every entry is an object { ... } inside a list [ ... ], separated by commas.
-   • Text goes inside "double quotes". If your text contains a " use \" instead.
-   • Dates are always "YYYY-MM-DD" (e.g. "2027-03-14"). The site decides by
-     itself whether a journey is past or upcoming — you never have to move it.
+   • Text goes inside "double quotes". If your text contains " write \" instead.
+   • Dates are "YYYY-MM-DD" (e.g. "2027-02-14"). Times are "HH:MM-HH:MM" in
+     24-hour format (e.g. "18:00-21:00"). Past/upcoming is worked out automatically.
    • Run `node scripts/check-content.mjs` to catch typos before you push.
 
-   NOTE: everything below is SAMPLE content. Replace it with the real thing.
+   Lines marked TODO need real information from the board.
    ========================================================================== */
 
 window.SEYYAH = {
   site: {
     name: "Seyyah Society",
-    tagline: "A society of curious travelers — we go, we look closely, we come back with stories.",
-    // The dictionary-style definition shown at the top of the page.
-    definition: {
-      word: "sey·yâh",
-      kind: "noun",
-      meaning: "a traveler; one who journeys not only to arrive, but to see, learn and tell.",
-    },
-    email: "hello@example.com",
-    // A Google Form (or any sign-up page). Leave "" to hide the button.
-    joinUrl: "https://forms.gle/your-form-id",
-    locale: "en-GB", // controls date formatting, e.g. "tr-TR" for Turkish
-    socials: [
-      { label: "Instagram", url: "https://instagram.com/" },
-      { label: "LinkedIn", url: "https://linkedin.com/" },
-    ],
+    greeting: { arabic: "السَّلَامُ عَلَيْكُمْ", meaning: "Peace be upon you" },
+    // Instagram bio, word for word.
+    bio: "An exclusive club for Muslim women, offering a supporting space for meaningful dialogue and fun activities.",
+    location: "MCE Youth · Dallas",
+    definition: "seyyah (n.) — traveler", // explains the boat in our logo
+    instagram: "https://www.instagram.com/seyyah.society/",
+    // TODO: paste the FULL Google Form link from the Instagram bio here.
+    joinUrl: "https://www.instagram.com/seyyah.society/",
+    email: "", // optional — leave "" to hide
+    locale: "en-US",
   },
 
-  // Shown in the boarding pass at the "Join" section.
-  meetings: {
-    when: "Every Thursday · 18:00",
-    where: "Student Center, Room 204",
-  },
+  // The banner under the hero — words from our own post.
+  motto: ["Good food", "kind people", "brighter days"],
 
-  about: {
-    intro:
-      "Seyyah Society brings together students who would rather wander than scroll. " +
-      "We organise trips, walks and talks — and we take the time to understand the places we visit.",
-    // Postcards: the front is a headline, the back is the explanation (click to flip).
-    values: [
-      { icon: "🧭", title: "Curiosity first", back: "We plan journeys around questions, not checklists. Every trip has something to find out." },
-      { icon: "🤝", title: "Travel together", back: "Nobody is a tourist with us. We cook, walk, get lost and find the way back as one crew." },
-      { icon: "📜", title: "Tell the story", back: "Every journey ends with a story — a photo essay, a talk, a map — shared with everyone." },
-    ],
-  },
-
-  // Journeys = trips & events. Order does not matter; they are sorted by date.
-  // emoji:  the icon on the map pin
-  // link:   optional — photos, a blog post, or a sign-up form
-  journeys: [
+  // "A space for sisters" — the three parts of our bio.
+  pillars: [
     {
-      date: "2026-03-14",
-      title: "Old City Walk",
-      place: "Istanbul, Historic Peninsula",
-      emoji: "🕌",
-      description: "A full-day walk from the Theodosian Walls to the Golden Horn, following an Ottoman traveler's route.",
+      icon: "🤍",
+      title: "Sisterhood & support",
+      text: "A safe, warm space where every sister is welcomed, heard and cared for.",
+      examples: ["Welcome brunch", "Iftars at a sister's house", "Summer camp"],
     },
     {
-      date: "2026-05-02",
-      title: "Fairy Chimneys at Dawn",
-      place: "Cappadocia",
-      emoji: "🎈",
-      description: "Three days among cave churches and valleys, plus a night talk about volcanic landscapes.",
+      icon: "🌙",
+      title: "Meaningful dialogue",
+      text: "Faith-centred conversations that bring insight, goodness and a call to action.",
+      examples: ["Nights of Wisdom", "Halaqas", "Reading circles"],
     },
     {
-      date: "2026-09-26",
-      title: "Stone Houses & Saffron",
-      place: "Safranbolu",
-      emoji: "🏘️",
-      description: "We studied Ottoman timber architecture and learned why saffron once made this town famous.",
-      link: "https://example.com/photos",
-    },
-    {
-      date: "2026-11-08",
-      title: "Story Night: Evliya Çelebi",
-      place: "Campus, Room 204",
-      emoji: "📖",
-      description: "An evening reading from the Seyahatname — the travel book that gave us our name.",
-    },
-    {
-      date: "2026-12-12",
-      title: "Silk Road Markets",
-      place: "Bursa",
-      emoji: "🧵",
-      description: "Han courtyards, silk cocoons and the oldest covered markets of the Ottoman world.",
-      link: "https://forms.gle/your-form-id",
-    },
-    {
-      date: "2027-03-20",
-      title: "City of Stone",
-      place: "Mardin",
-      emoji: "🌄",
-      description: "Spring trip to the honey-coloured city above the Mesopotamian plain.",
+      icon: "🎨",
+      title: "Fun activities",
+      text: "Because joy is part of faith — we paint, picnic, celebrate and laugh together.",
+      examples: ["Painting nights", "Eid parties", "Galentine's tea"],
     },
   ],
 
-  // Ideas for the "Where next?" spinner. Add as many as you like.
-  ideas: [
-    { emoji: "🏛️", place: "Ephesus", why: "Walk a Roman street that is two thousand years old." },
-    { emoji: "🌊", place: "Kaş", why: "Sunken Lycian ruins you can see from a kayak." },
-    { emoji: "🍵", place: "Rize", why: "Tea terraces in the rain and the greenest valleys around." },
-    { emoji: "🦢", place: "Lake Van", why: "A turquoise inland sea and an island church on Akdamar." },
-    { emoji: "🗿", place: "Mount Nemrut", why: "Giant stone heads watching the sunrise." },
-    { emoji: "🏰", place: "Amasra", why: "A tiny Black Sea peninsula wrapped in Genoese walls." },
+  // Instagram-style highlights. Each slide is one "story" screen.
+  // TODO (Q7 in context/REQUIREMENTS.md): review the wording with the board.
+  highlights: [
+    {
+      title: "Nights of Wisdom",
+      cover: "🌙",
+      slides: [
+        { heading: "Nights of Wisdom", text: "Our biweekly meeting — an evening of reflection and meaningful dialogue among sisters." },
+        { heading: "Why we gather", text: "To learn together, ask honest questions, and leave a little wiser and a lot closer." },
+      ],
+    },
+    {
+      title: "Ramadan Special",
+      cover: "🏮",
+      slides: [
+        { heading: "Iftar & halaqa", text: "We break our fast together at a sister's house, followed by our halaqa." },
+        { heading: "Ramadan Streets", text: "Iftar and activities afterwards — bring your family and friends." },
+        { heading: "Itikaf night", text: "On Laylat al-Qadr we spend the whole night with halaqa, Qur'an, taraweeh, duas and prayers." },
+      ],
+    },
+    {
+      title: "Celebrations",
+      cover: "🌸",
+      slides: [
+        { heading: "Eid", text: "Eid parties and picnics with games, desserts and a small gift exchange (max $10)." },
+        { heading: "Mawlid al-Nabi", text: "Celebrating the birth of the Prophet ﷺ together." },
+        { heading: "Just because", text: "Welcome brunches, Galentine's tea parties, fall specials — any reason to gather." },
+      ],
+    },
+    {
+      title: "Summer",
+      cover: "☀️",
+      slides: [
+        { heading: "Weekly suhbah", text: "Saturday mornings at 10:30 — suhbah gatherings with breakfast." },
+        { heading: "Summer camp", text: "A weekend away together at a rented house." },
+      ],
+    },
+    {
+      title: "Create",
+      cover: "🎨",
+      slides: [
+        { heading: "Painting nights", text: "Crescent moons, seascapes and a lot of blue paint." },
+        { heading: "Calligraphy & journaling", text: "Writing beautiful words, slowly, together." },
+      ],
+    },
   ],
 
-  // The crew. photo is optional: put the image in /assets and write "assets/name.jpg".
-  team: [
-    { name: "Member Name", role: "President", from: "Computer Engineering" },
-    { name: "Member Name", role: "Vice President", from: "History" },
-    { name: "Member Name", role: "Trips Coordinator", from: "Architecture" },
-    { name: "Member Name", role: "Storyteller (Media)", from: "Communication" },
-    { name: "Member Name", role: "Treasurer", from: "Economics" },
+  // Gatherings. Order does not matter — they are sorted automatically.
+  // theme = which flyer design to use:
+  //   sea · botanical · night · sky · toile · gingham · candy · dawn · lantern · blush
+  // Never publish a private address — write "Shared in our WhatsApp" instead.
+  events: [
+    {
+      date: "2026-11-24",
+      title: "Annual Reading Competition",
+      place: "Southwest Civic Platform Education",
+      theme: "night",
+      description: "\"Call to Good — a call to action.\" Read the book and take the exam — prizes for the top ten readers. Every page brings you closer to goodness, beauty and truth.",
+    },
+    {
+      date: "2026-10-25",
+      time: "12:00-14:00",
+      title: "Fall Special",
+      place: "1416 E Collins Blvd, Richardson, TX",
+      theme: "botanical",
+      description: "Our autumn gathering — a Sunday afternoon together.",
+    },
+    {
+      date: "2026-09-13",
+      time: "11:00-13:00",
+      title: "Welcome Brunch",
+      place: "1100 Geomap Ln, Plano — cafeteria area",
+      theme: "sea",
+      description: "A beautiful brunch of sisterhood, joy and faith as we welcomed a new year of Seyyah. Theme: wear something blue!",
+    },
+    {
+      date: "2026-08-24",
+      time: "19:00-21:00",
+      title: "Mawlid al-Nabi Celebration",
+      place: "Raindrop Youth Center, 1100 Geomap Ln, Plano, TX", // TODO (Q3): flyer said 11100
+      theme: "sky",
+      description: "Celebrating the birth of the Prophet ﷺ together.",
+    },
+    {
+      date: "2026-06-20",
+      time: "10:30-12:00",
+      title: "Weekly Suhbah & Breakfast",
+      place: "Youth Center, 1100 Geomap Ln, Plano",
+      theme: "dawn",
+      description: "Our summer agenda begins: suhbah gatherings with breakfast, every Saturday at 10:30.",
+    },
+    {
+      date: "2026-05-31",
+      time: "18:00-21:00",
+      title: "Eid Potluck Picnic",
+      place: "Location shared on RSVP",
+      theme: "gingham",
+      description: "Let's get together and celebrate Eid al-Adha as sisters, with surprise games & gifts. Bring a small gift to exchange if you can — max $10 value!",
+    },
+    {
+      date: "2026-03-23",
+      time: "19:00-21:00",
+      title: "Seyyah Eid Party",
+      place: "1100 Geomap Ln, Plano",
+      theme: "toile",
+      description: "Snacks, games, reading and gifts! Bring your favourite Eid dessert and a small gift (max $10) to exchange with a sister.",
+    },
+    {
+      date: "2026-03-16",
+      title: "Itikaf Night",
+      place: "Shared in our WhatsApp",
+      theme: "night",
+      description: "On the night of Laylat al-Qadr we gathered at iftar time and spent the whole night with halaqa, Qur'an, taraweeh, duas & prayers. Optional sleepover.",
+    },
+    {
+      date: "2026-02-23",
+      title: "Ramadan Iftar & Halaqa",
+      place: "A sister's house",
+      theme: "lantern",
+      description: "Iftar together at a sister's house, followed by our halaqa. Repeated on March 9.",
+    },
+    {
+      date: "2026-02-16",
+      time: "14:00-16:00",
+      title: "Galentine's Tea Party",
+      place: "1416 E Collins Blvd, Richardson, TX",
+      theme: "candy",
+      description: "Tea, treats and sisterhood. Dress code: pink and red.",
+    },
   ],
+
+  // "Tonight's moon" section — greetings shown automatically on special days.
+  occasions: {
+    note: "Hijri dates follow the Umm al-Qura calendar and may differ by a day depending on moon sighting.",
+    ramadan: "Ramadan Mubarak",
+    eid: { text: "Eid Mubarak!", arabic: "تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ", meaning: "May Allah accept from us and from you" },
+    muharram: "Muharram Mubarak — a blessed new Hijri year",
+    mawlid: "Mawlid an-Nabi ﷺ — celebrating the Prophet's birth",
+  },
+
+  // The invitation card in the "Join" section.
+  join: [
+    { label: "Who", text: "Muslim women" },
+    { label: "Where", text: "MCE Youth · Plano & Richardson (Dallas)" },
+    { label: "How", text: "Fill in our form — event details are shared in our WhatsApp group" },
+  ],
+
+  // TODO (Q4): leave empty to hide the team section. Example entry:
+  // { name: "Name Surname", role: "President", photo: "assets/name.jpg" }
+  team: [],
+
+  partners: [{ name: "Raindrop Education" }],
 };

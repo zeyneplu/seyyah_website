@@ -4,11 +4,15 @@
    You normally do NOT need to edit this file to change content.
 
    Map of this file (search for the ▸ markers):
-   ▸ Helpers          small tools used everywhere
-   ▸ Data prep        sort journeys, work out past/upcoming
-   ▸ Render           one function per section
-   ▸ Interactions     compass, route, spinner, theme, menu, reveal
-   ▸ Start            runs everything
+   ▸ Helpers         small tools used everywhere
+   ▸ Data prep       sort events, work out next / upcoming / past
+   ▸ Render          one function per section
+   ▸ Porthole        the animated logo scene (FR-2)
+   ▸ Story viewer    Instagram-style highlights (FR-4)
+   ▸ Gatherings      flyer wall, details dialog, calendar file (FR-5)
+   ▸ Moon            Hijri date, moon phase, countdowns (FR-6)
+   ▸ Page chrome     theme, menu, fade-in
+   ▸ Start           runs everything
    ========================================================================== */
 (function () {
   "use strict";
@@ -26,6 +30,8 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const locale = C.site.locale || "en-US";
 
   /**
    * h("p", { class: "x" }, "hello") → <p class="x">hello</p>
@@ -47,22 +53,54 @@
     return el;
   }
 
-  /** Reads a nested value like "site.definition.word" from the content. */
+  /** Same idea for SVG elements, which need a special "namespace". */
+  function svg(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  /** Reads a nested value like "site.greeting.arabic" from the content. */
   const get = (path) => path.split(".").reduce((obj, key) => (obj == null ? obj : obj[key]), C);
 
-  /** "2027-03-14" → Date at local midnight (avoids time-zone surprises). */
+  /** "2026-03-23" → Date at local midnight (avoids time-zone surprises). */
   function parseDate(str) {
     const [y, m, d] = str.split("-").map(Number);
     return new Date(y, m - 1, d);
   }
-  const formatDate = (date) =>
-    date.toLocaleDateString(C.site.locale || "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const addDays = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+  const formatDate = (date, opts = { weekday: "long", month: "long", day: "numeric", year: "numeric" }) =>
+    date.toLocaleDateString(locale, opts);
 
-  /** Same string → same number, so each crew stamp keeps its tilt (FR-6.2). */
-  function hash(str) {
-    let n = 0;
-    for (const ch of str) n = (n * 31 + ch.charCodeAt(0)) | 0;
-    return Math.abs(n);
+  /** "18:00" on a given day → "6:00 PM" */
+  function formatClock(date, hhmm) {
+    const [hh, mm] = hhmm.split(":").map(Number);
+    const d = new Date(date);
+    d.setHours(hh, mm);
+    return d.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+  }
+  /** event.time "18:00-21:00" → "6:00 PM – 9:00 PM" (or "" when there is no time) */
+  function timeRange(e) {
+    if (!e.time) return "";
+    const [start, end] = e.time.split("-");
+    return end ? `${formatClock(e.when, start)} – ${formatClock(e.when, end)}` : formatClock(e.when, start);
+  }
+
+  const daysWord = (n) => (n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`);
+
+  /** Tiny deterministic random numbers, so the stars are in the same place every visit. */
+  function seededRandom(seed) {
+    return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  }
+
+  /** Closes a <dialog> when the dark backdrop (outside the box) is clicked. */
+  function closeOnBackdrop(dialog) {
+    dialog.addEventListener("click", (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) dialog.close();
+    });
   }
 
   /* ▸ Data prep ---------------------------------------------------------- */
@@ -71,15 +109,16 @@
   today.setHours(0, 0, 0, 0);
   const DAY = 24 * 60 * 60 * 1000;
 
-  const journeys = (C.journeys || [])
-    .map((j) => ({ ...j, when: parseDate(j.date) }))
-    .sort((a, b) => a.when - b.when)
-    .map((j) => ({ ...j, status: j.when < today ? "past" : "upcoming" }));
+  // We store facts (dates) and derive conclusions (status) — so nothing goes stale.
+  const allEvents = (C.events || []).map((e) => ({ ...e, when: parseDate(e.date) }));
+  const upcoming = allEvents.filter((e) => e.when >= today).sort((a, b) => a.when - b.when);
+  const past = allEvents.filter((e) => e.when < today).sort((a, b) => b.when - a.when);
+  upcoming.forEach((e, i) => (e.status = i === 0 ? "next" : "upcoming"));
+  past.forEach((e) => (e.status = "past"));
+  const events = [...upcoming, ...past]; // FR-5.2: soonest first, then most recent past
+  const nextEvent = upcoming[0];
 
-  const nextJourney = journeys.find((j) => j.status === "upcoming");
-  if (nextJourney) nextJourney.status = "next";
-
-  const STAMP_TEXT = { past: "Visited", next: "Next", upcoming: "Upcoming" };
+  const STATUS = { next: "Next", upcoming: "Upcoming", past: "Past" };
 
   /* ▸ Render ------------------------------------------------------------- */
 
@@ -92,301 +131,434 @@
     document.title = C.site.name;
   }
 
-  function renderHeroExtras() {
-    // Next-journey badge (FR-2.4)
-    const badge = $("#next-badge");
-    if (nextJourney) {
-      const days = Math.round((nextJourney.when - today) / DAY);
-      const countdown = days === 0 ? "today!" : days === 1 ? "tomorrow" : `in ${days} days`;
-      badge.replaceChildren(
-        h("span", { "aria-hidden": "true" }, nextJourney.emoji || "🧭"),
-        h("span", {}, "Next stop: ", h("strong", {}, nextJourney.title), ` — ${countdown}`)
-      );
-      badge.hidden = false;
+  function renderLinks() {
+    $$(".join-link").forEach((a) => (a.href = C.site.joinUrl || C.site.instagram));
+    $$(".insta-link").forEach((a) => (a.href = C.site.instagram));
+    if (C.site.email) {
+      const mail = $("#email-link");
+      mail.href = `mailto:${C.site.email}`;
+      mail.textContent = C.site.email;
+      mail.hidden = false;
     }
+    $("#year").textContent = new Date().getFullYear();
 
-    // Stats strip (FR-2.5) — numbers are computed, never typed by hand.
-    const done = journeys.filter((j) => j.status === "past");
-    const places = new Set(done.map((j) => j.place.split(",")[0].trim().toLowerCase()));
-    const stats = [
-      [done.length, "Journeys made"],
-      [places.size, "Places explored"],
-      [(C.team || []).length, "Crew members"],
-    ];
-    $("#stats").replaceChildren(
-      ...stats.map(([num, label]) =>
-        h("div", {}, h("dt", {}, label), h("dd", { "data-count": num }, reduceMotion ? num : 0))
+    const partners = C.partners || [];
+    if (partners.length) {
+      $("#partners").replaceChildren(
+        "In partnership with ",
+        ...partners.flatMap((p, i) => [
+          i ? " · " : "",
+          p.url ? h("a", { href: p.url, target: "_blank", rel: "noopener" }, p.name) : p.name,
+        ])
+      );
+    }
+  }
+
+  /** FR-2.5 — "Next gathering: Title — in 3 days" */
+  function renderNextBadge() {
+    if (!nextEvent) return;
+    const days = Math.round((nextEvent.when - today) / DAY);
+    const badge = $("#next-badge");
+    badge.replaceChildren(
+      h("span", { "aria-hidden": "true" }, "🌙"),
+      h("span", {}, "Next gathering: ", h("strong", {}, nextEvent.title), ` — ${daysWord(days)}`)
+    );
+    badge.hidden = false;
+  }
+
+  /** FR-2.6 — the motto banner. Two identical halves make the scroll loop seamless. */
+  function renderMotto() {
+    const words = C.motto || [];
+    const group = (hidden) =>
+      h("div", { class: "motto-group", "aria-hidden": hidden ? "true" : null },
+        ...[0, 1, 2].flatMap(() => words.flatMap((w) => [
+          h("span", { class: "motto-word" }, w),
+          h("span", { class: "motto-sep", "aria-hidden": "true" }, "♡"),
+        ]))
+      );
+    $("#motto-track").replaceChildren(...(reduceMotion ? [group(false)] : [group(false), group(true)]));
+  }
+
+  function renderPillars() {
+    $("#pillars").replaceChildren(
+      ...(C.pillars || []).map((p) =>
+        h("li", { class: "pillar reveal" },
+          h("div", { class: "pillar-icon", "aria-hidden": "true" }, p.icon),
+          h("h3", {}, p.title),
+          h("p", {}, p.text),
+          h("ul", { class: "tags", "aria-label": "For example" }, ...(p.examples || []).map((x) => h("li", {}, x)))
+        )
       )
     );
   }
 
-  function renderPostcards() {
-    const cards = (C.about.values || []).map((v) =>
-      h("li", { class: "postcard reveal" },
-        h("button", {
-          type: "button",
-          "aria-pressed": "false",
-          "aria-label": `${v.title}. Flip postcard`,
-          onclick: (e) => {
-            const btn = e.currentTarget;
-            btn.setAttribute("aria-pressed", btn.getAttribute("aria-pressed") === "true" ? "false" : "true");
-          },
-        },
-          h("div", { class: "postcard-inner" },
-            h("div", { class: "postcard-face postcard-front" },
-              h("span", { class: "pc-icon", "aria-hidden": "true" }, v.icon),
-              h("h3", {}, v.title),
-              h("span", { class: "pc-flip", "aria-hidden": "true" }, "tap to flip ↻")
+  function renderHighlights() {
+    $("#highlight-row").replaceChildren(
+      ...(C.highlights || []).map((hl, i) =>
+        h("li", { class: "highlight reveal" },
+          h("button", { type: "button", "aria-label": `${hl.title} — watch story`, onclick: () => openStory(i) },
+            h("span", { class: "highlight-ring", "aria-hidden": "true" },
+              h("span", { class: "highlight-inner" }, hl.cover)
             ),
-            h("div", { class: "postcard-face postcard-back" },
-              h("p", {}, v.back),
-              h("span", { class: "pc-stamp", "aria-hidden": "true" }, v.icon)
+            h("span", { class: "highlight-label", "aria-hidden": "true" }, hl.title)
+          )
+        )
+      )
+    );
+  }
+
+  function renderTeam() {
+    const team = C.team || [];
+    if (!team.length) return; // FR-7.2: hidden when empty
+    $("#team").hidden = false;
+    $("#team-list").replaceChildren(
+      ...team.map((m) => {
+        const initials = m.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+        return h("li", { class: "member reveal" },
+          m.photo
+            ? h("img", { class: "member-photo", src: m.photo, alt: "", loading: "lazy" })
+            : h("span", { class: "member-photo", "aria-hidden": "true" }, initials),
+          h("h3", {}, m.name),
+          h("p", {}, m.role)
+        );
+      })
+    );
+  }
+
+  function renderInvite() {
+    $("#invite-details").replaceChildren(
+      ...(C.join || []).map((row) => h("div", {}, h("dt", {}, row.label), h("dd", {}, row.text)))
+    );
+  }
+
+  /* ▸ Porthole (FR-2.1, FR-2.2) ----------------------------------------- */
+
+  /**
+   * A wave as an SVG path: a chain of curves, one wavelength = 160 units.
+   * "Q" draws the first hump, then each "T" automatically mirrors the previous
+   * curve, so the line keeps going up-down-up-down.
+   */
+  function wavePath(baseY, amp) {
+    let d = `M 0 ${baseY} Q 40 ${baseY - amp} 80 ${baseY}`;
+    for (let x = 160; x <= 560; x += 80) d += ` T ${x} ${baseY}`;
+    return d + " L 560 400 L 0 400 Z";
+  }
+
+  function setupPorthole() {
+    $("#wave-back").setAttribute("d", wavePath(246, 12));
+    $("#wave-mid").setAttribute("d", wavePath(272, 14));
+    $("#wave-front").setAttribute("d", wavePath(302, 9));
+
+    // Stars in the sky (fixed positions thanks to the seeded random generator).
+    const rand = seededRandom(7);
+    const stars = $("#stars");
+    for (let i = 0; i < 26; i++) {
+      stars.append(svg("circle", {
+        cx: (40 + rand() * 320).toFixed(1),
+        cy: (40 + rand() * 170).toFixed(1),
+        r: (0.7 + rand() * 1.5).toFixed(2),
+        style: `animation-delay:${(rand() * 3).toFixed(2)}s`,
+      }));
+    }
+
+    // Text running around the circle, built from the content.
+    const ring = `${C.site.name} ✦ ${C.site.location} ✦ `;
+    $("#ring-text").textContent = ring + ring;
+    $(".ring-text text").setAttribute("textLength", "1150");
+
+    const boat = $("#boat");
+    const BASE_Y = 262;
+    if (reduceMotion) {
+      boat.setAttribute("transform", `translate(200 ${BASE_Y})`);
+      return;
+    }
+
+    // The boat eases towards the pointer — "linear interpolation": each frame it
+    // moves 4% of the remaining distance, which looks smooth and natural.
+    const porthole = $("#porthole");
+    let x = 200, targetX = 200, lastMove = -Infinity, visible = true;
+    window.addEventListener("pointermove", (e) => {
+      const r = porthole.getBoundingClientRect();
+      targetX = clamp(((e.clientX - r.left) / r.width) * 400, 110, 290);
+      lastMove = performance.now();
+    }, { passive: true });
+
+    // Don't spend battery animating when the hero is scrolled away.
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(porthole);
+
+    (function frame(now) {
+      if (visible) {
+        if (now - lastMove > 3000) targetX = 200 + Math.sin(now / 2600) * 55; // idle drifting
+        const speed = (targetX - x) * 0.04;
+        x += speed;
+        const y = BASE_Y + Math.sin(now / 520) * 4;
+        const tilt = Math.sin(now / 700) * 3 + clamp(speed * 2, -8, 8);
+        boat.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${tilt.toFixed(2)})`);
+      }
+      requestAnimationFrame(frame);
+    })(performance.now());
+  }
+
+  /* ▸ Story viewer (FR-4.2, FR-4.3) ------------------------------------- */
+
+  const STORY_MS = 5000;
+  const story = { hi: 0, si: 0, elapsed: 0, paused: false, last: 0 };
+
+  function openStory(highlightIndex) {
+    story.hi = highlightIndex;
+    story.si = 0;
+    story.paused = false;
+    syncPauseButton();
+    showSlide();
+    $("#story").showModal();
+    story.last = performance.now();
+    requestAnimationFrame(storyFrame);
+  }
+
+  function showSlide() {
+    const hl = C.highlights[story.hi];
+    const slide = hl.slides[story.si];
+    story.elapsed = 0;
+    $("#story-title").textContent = hl.title;
+    $("#story-cover").textContent = hl.cover;
+    $("#story-heading").textContent = slide.heading;
+    $("#story-text").textContent = slide.text;
+    $("#story-bars").replaceChildren(
+      ...hl.slides.map((_, i) =>
+        h("div", { class: "story-bar" },
+          h("span", { style: `width:${i < story.si || (reduceMotion && i === story.si) ? 100 : 0}%` })
+        )
+      )
+    );
+  }
+
+  /** Runs every frame while the story is open: fills the current bar, then moves on. */
+  function storyFrame(now) {
+    const dialog = $("#story");
+    if (!dialog.open) return;
+    const dt = now - story.last;
+    story.last = now;
+    if (!story.paused && !reduceMotion) {
+      story.elapsed += dt;
+      const bar = $$(".story-bar span", dialog)[story.si];
+      if (bar) bar.style.width = `${Math.min(100, (story.elapsed / STORY_MS) * 100)}%`;
+      if (story.elapsed >= STORY_MS) nextSlide();
+    }
+    requestAnimationFrame(storyFrame);
+  }
+
+  function nextSlide() {
+    const hl = C.highlights[story.hi];
+    if (story.si < hl.slides.length - 1) story.si++;
+    else if (story.hi < C.highlights.length - 1) { story.hi++; story.si = 0; } // like Instagram: on to the next highlight
+    else return $("#story").close();
+    showSlide();
+  }
+
+  function prevSlide() {
+    if (story.si > 0) story.si--;
+    else if (story.hi > 0) { story.hi--; story.si = C.highlights[story.hi].slides.length - 1; }
+    showSlide();
+  }
+
+  function syncPauseButton() {
+    const btn = $("#story-pause");
+    btn.hidden = reduceMotion; // nothing auto-plays, so nothing to pause
+    btn.textContent = story.paused ? "▶" : "❚❚";
+    btn.setAttribute("aria-label", story.paused ? "Play" : "Pause");
+  }
+
+  function setupStory() {
+    const dialog = $("#story");
+    $("#story-next").addEventListener("click", nextSlide);
+    $("#story-prev").addEventListener("click", prevSlide);
+    $("#story-close").addEventListener("click", () => dialog.close());
+    $("#story-pause").addEventListener("click", () => { story.paused = !story.paused; syncPauseButton(); });
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") nextSlide();
+      if (e.key === "ArrowLeft") prevSlide();
+    });
+    closeOnBackdrop(dialog);
+  }
+
+  /* ▸ Gatherings (FR-5) -------------------------------------------------- */
+
+  function renderFlyers(filter = "all") {
+    const list = events.filter((e) =>
+      filter === "all" ? true : filter === "past" ? e.status === "past" : e.status !== "past"
+    );
+    $("#flyer-empty").hidden = list.length > 0;
+    $("#flyer-wall").replaceChildren(
+      ...list.map((e) =>
+        h("li", {},
+          h("button", { type: "button", class: `flyer flyer--${e.theme} is-${e.status}`, onclick: () => openDetails(e) },
+            h("span", { class: "flyer-status" }, STATUS[e.status]),
+            h("span", { class: "flyer-paper" },
+              h("span", { class: "flyer-brand" }, C.site.name),
+              h("span", { class: "flyer-title" }, e.title),
+              h("span", { class: "flyer-date" },
+                h("span", { class: "fd-wd" }, formatDate(e.when, { weekday: "long" })),
+                h("span", { class: "fd-day" }, e.when.getDate()),
+                h("span", { class: "fd-mon" }, formatDate(e.when, { month: "long", year: "numeric" }))
+              ),
+              e.time ? h("span", { class: "flyer-time" }, timeRange(e)) : null,
+              h("span", { class: "flyer-place" }, e.place)
             )
           )
         )
       )
     );
-    $("#postcards").replaceChildren(...cards);
   }
 
-  /** Draws the list of stops for the chosen filter, then re-draws the route line. */
-  function renderStops(filter = "all") {
-    const list = journeys.filter((j) =>
-      filter === "all" ? true : filter === "past" ? j.status === "past" : j.status !== "past"
-    );
-    $("#route-empty").hidden = list.length > 0;
-    $("#route-svg").style.display = list.length ? "" : "none";
-
-    $("#stops").replaceChildren(
-      ...list.map((j) =>
-        h("li", { class: `stop is-${j.status}` },
-          h("span", { class: "stop-pin", "aria-hidden": "true" }, j.emoji || "📍"),
-          h("button", { type: "button", class: "stop-card", onclick: () => openLogbook(j) },
-            h("span", { class: "stop-date" }, formatDate(j.when)),
-            h("h3", {}, j.title),
-            h("span", { class: "stop-place" }, "📍 ", j.place),
-            h("span", { class: "stamp" }, STAMP_TEXT[j.status])
-          )
-        )
-      )
-    );
-    layoutRoute();
-  }
-
-  function renderCrew() {
-    const stamps = (C.team || []).map((m, i) => {
-      const initials = m.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-      const tilt = ((hash(m.name + m.role + i) % 9) - 4) * 0.75; // -3deg … +3deg
-      return h("li", { class: "crew-stamp reveal", style: `--tilt:${tilt}deg`, tabindex: "0" },
-        m.photo
-          ? h("img", { class: "crew-photo", src: m.photo, alt: "", loading: "lazy" })
-          : h("span", { class: "crew-photo", "aria-hidden": "true" }, initials),
-        h("h3", {}, m.name),
-        h("p", { class: "crew-role" }, m.role),
-        m.from ? h("p", { class: "crew-from" }, m.from) : null
-      );
-    });
-    $("#stamps").replaceChildren(...stamps);
-  }
-
-  function renderJoinAndFooter() {
-    const join = $("#join-btn");
-    if (C.site.joinUrl) join.href = C.site.joinUrl;
-    else join.hidden = true;
-
-    const email = $("#email-btn");
-    email.href = `mailto:${C.site.email}`;
-    email.textContent = `✉ ${C.site.email}`;
-
-    $("#suggest-link").href =
-      `mailto:${C.site.email}?subject=${encodeURIComponent("Journey idea for Seyyah Society")}`;
-
-    $("#year").textContent = new Date().getFullYear();
-    $("#socials").replaceChildren(
-      ...(C.site.socials || []).map((s) =>
-        h("li", {}, h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.label))
-      )
-    );
-  }
-
-  /* ▸ Interactions ------------------------------------------------------- */
-
-  /** Journey detail dialog (FR-4.5). <dialog> gives us Esc-to-close for free. */
-  function openLogbook(j) {
-    const dlg = $("#logbook");
-    $("#logbook-emoji").textContent = j.emoji || "📍";
-    $("#logbook-date").textContent = `${formatDate(j.when)} · ${STAMP_TEXT[j.status]}`;
-    $("#logbook-title").textContent = j.title;
-    $("#logbook-place").textContent = `📍 ${j.place}`;
-    $("#logbook-desc").textContent = j.description || "";
-    const link = $("#logbook-link");
-    link.hidden = !j.link;
-    if (j.link) link.href = j.link;
-    dlg.showModal();
-  }
-  function setupLogbook() {
-    const dlg = $("#logbook");
-    // Clicking the dark backdrop (outside the box) closes the dialog.
-    dlg.addEventListener("click", (e) => {
-      const r = dlg.getBoundingClientRect();
-      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      if (!inside) dlg.close();
-    });
-  }
-
-  /** Filter chips (FR-4.6). */
   function setupFilters() {
     $$("#filters .chip").forEach((chip) =>
       chip.addEventListener("click", () => {
         $$("#filters .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
-        renderStops(chip.dataset.filter);
+        renderFlyers(chip.dataset.filter);
       })
     );
   }
 
-  /* ---- The route (FR-4.1 – 4.3, 4.7) ----
-     1. Find the centre of every pin on screen.
-     2. Join them with smooth curves → an SVG path.
-     3. On scroll, reveal that path up to "progress" and move the traveler.  */
-  const route = { length: 0, pinYs: [] };
+  let openEvent = null;
+  function openDetails(e) {
+    openEvent = e;
+    const days = Math.round((e.when - today) / DAY);
+    $("#details-status").textContent =
+      e.status === "past" ? "Past gathering" : `${STATUS[e.status]} gathering · ${daysWord(days)}`;
+    $("#details-title").textContent = e.title;
+    $("#details-when").textContent = [formatDate(e.when), timeRange(e)].filter(Boolean).join(" · ");
+    $("#details-where").textContent = e.place;
+    $("#details-desc").textContent = e.description || "";
+    $("#details-ics").hidden = e.status === "past";
+    const link = $("#details-link");
+    link.hidden = !e.link;
+    if (e.link) link.href = e.link;
+    $("#details").showModal();
+  }
 
-  function layoutRoute() {
-    const box = $("#route");
-    const svg = $("#route-svg");
-    const pins = $$(".stop-pin", box);
-    if (!pins.length) return;
-
-    const origin = box.getBoundingClientRect();
-    const pts = pins.map((p) => {
-      const r = p.getBoundingClientRect();
-      return { x: r.left + r.width / 2 - origin.left, y: r.top + r.height / 2 - origin.top };
-    });
-
-    // Start a little above the first pin and end a little below the last one.
-    const first = pts[0], last = pts[pts.length - 1];
-    const all = [{ x: first.x, y: first.y - 60 }, ...pts, { x: last.x, y: last.y + 60 }];
-
-    // Each segment is a cubic Bézier curve with vertical "handles" → an S-shaped road.
-    let d = `M ${all[0].x} ${all[0].y}`;
-    for (let i = 1; i < all.length; i++) {
-      const a = all[i - 1], b = all[i];
-      const midY = (a.y + b.y) / 2;
-      d += ` C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`;
+  /**
+   * FR-5.5 — builds an .ics calendar file (a plain-text standard every calendar
+   * app understands) and hands it to the browser as a download.
+   */
+  function downloadIcs(e) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const ymd = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
+    let start, end;
+    if (e.time) {
+      const [a, b] = e.time.split("-");
+      start = `DTSTART:${ymd(e.when)}T${a.replace(":", "")}00`;
+      end = `DTEND:${ymd(e.when)}T${(b || a).replace(":", "")}00`;
+    } else { // no time given → an all-day event
+      start = `DTSTART;VALUE=DATE:${ymd(e.when)}`;
+      end = `DTEND;VALUE=DATE:${ymd(addDays(e.when, 1))}`;
     }
+    const slug = e.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Seyyah Society//Website//EN", "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      `UID:${e.date}-${slug}@seyyah-society`, `DTSTAMP:${stamp}`, start, end,
+      `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.place)}`, `DESCRIPTION:${esc(e.description || "")}`,
+      "END:VEVENT", "END:VCALENDAR",
+    ].join("\r\n"); // the standard requires Windows-style line endings
 
-    svg.setAttribute("viewBox", `0 0 ${origin.width} ${origin.height}`);
-    $("#route-bg").setAttribute("d", d);
-    const line = $("#route-line");
-    line.setAttribute("d", d);
-    route.length = line.getTotalLength();
-    line.style.strokeDasharray = route.length;
-    route.pinYs = pts.map((p) => p.y);
-    updateRoute();
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    const a = h("a", { href: url, download: `${slug}.ics` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function updateRoute() {
-    if (!route.length) return;
-    const box = $("#route").getBoundingClientRect();
-    // progress = 0 when the route's top reaches the middle of the screen, 1 at its bottom.
-    const progress = reduceMotion ? 1 : clamp((innerHeight * 0.6 - box.top) / box.height, 0, 1);
-    const line = $("#route-line");
-    line.style.strokeDashoffset = route.length * (1 - progress);
-
-    const pt = line.getPointAtLength(route.length * progress);
-    $("#traveler").setAttribute("transform", `translate(${pt.x} ${pt.y})`);
-
-    $$(".stop", $("#stops")).forEach((stop, i) =>
-      stop.classList.toggle("is-reached", pt.y >= route.pinYs[i] - 4)
-    );
+  function setupDetails() {
+    $("#details-ics").addEventListener("click", () => openEvent && downloadIcs(openEvent));
+    closeOnBackdrop($("#details"));
   }
 
-  /* ---- Compass (FR-2.3) ---- */
-  function setupCompass() {
-    // Draw the tick marks around the dial once.
-    const ticks = $("#compass-ticks");
-    const NS = "http://www.w3.org/2000/svg";
-    for (let i = 0; i < 72; i++) {
-      const a = (i * 5 * Math.PI) / 180;
-      const major = i % 9 === 0;
-      const r1 = 94, r2 = major ? 85 : 89; // between the outer rim and the dashed ring
-      const line = document.createElementNS(NS, "line");
-      line.setAttribute("x1", 100 + r1 * Math.sin(a)); line.setAttribute("y1", 100 - r1 * Math.cos(a));
-      line.setAttribute("x2", 100 + r2 * Math.sin(a)); line.setAttribute("y2", 100 - r2 * Math.cos(a));
-      if (major) line.setAttribute("class", "major");
-      ticks.append(line);
+  /* ▸ Moon (FR-6) -------------------------------------------------------- */
+
+  /**
+   * Draws the lit part of the moon for a given day of the lunar month.
+   * Outline = half of the circle (the lit edge) + half of an ellipse (the
+   * shadow line). The ellipse's width is r·|cos(phase)|: thin at the half moon,
+   * full-width at new and full moon.
+   */
+  function moonPath(lunarDay, cx = 60, cy = 60, r = 50) {
+    const phase = (lunarDay % 29.53) / 29.53;     // 0 = new, 0.5 = full
+    const k = Math.cos(2 * Math.PI * phase);       // 1 → -1 → 1
+    const rx = (r * Math.abs(k)).toFixed(2);
+    const waxing = phase < 0.5;                     // growing: lit on the right
+    const edgeSweep = waxing ? 1 : 0;
+    const shadowSweep = waxing ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 0 ${edgeSweep} ${cx} ${cy + r} A ${rx} ${r} 0 0 ${shadowSweep} ${cx} ${cy - r} Z`;
+  }
+
+  function setupMoon() {
+    let numeric, long;
+    try {
+      numeric = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" });
+      long = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" });
+    } catch (err) {
+      return; // FR-6.4: no Hijri support → keep the section hidden
     }
+    if (!numeric.resolvedOptions().calendar.startsWith("islamic")) return;
 
-    const needle = $("#needle");
-    const compass = $(".compass");
-    let current = 0, target = 0, lastMove = -Infinity;
-
-    window.addEventListener("pointermove", (e) => {
-      const r = compass.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      target = (Math.atan2(dy, dx) * 180) / Math.PI + 90; // +90 because the needle points up
-      lastMove = performance.now();
-    }, { passive: true });
-
-    if (reduceMotion) return; // keep the needle still for people who prefer less motion
-
-    (function tick(now) {
-      if (now - lastMove > 2500) target = Math.sin(now / 1400) * 25; // idle drift
-      // Turn the shortest way round (e.g. 350° → 10° goes +20°, not −340°).
-      const diff = ((target - current + 540) % 360) - 180;
-      current += diff * 0.08;
-      needle.style.transform = `rotate(${current}deg)`;
-      requestAnimationFrame(tick);
-    })(performance.now());
-  }
-
-  /* ---- "Where next?" spinner (FR-5) ---- */
-  function setupSpinner() {
-    const ideas = C.ideas || [];
-    const btn = $("#spin-btn");
-    const box = $("#spin-result");
-    if (ideas.length < 2) { btn.disabled = true; return; }
-    let lastIndex = -1;
-
-    const show = (idea) => {
-      $(".spin-emoji", box).textContent = idea.emoji;
-      $(".spin-place", box).textContent = idea.place;
-      $(".spin-why", box).textContent = idea.why;
+    const hijri = (date) => {
+      const p = {};
+      for (const part of numeric.formatToParts(date)) p[part.type] = part.value;
+      return { day: Number(p.day), month: Number(p.month) };
     };
+    const now = hijri(today);
+    if (!now.day || !now.month) return;
 
-    btn.addEventListener("click", () => {
-      let pick;
-      do pick = Math.floor(Math.random() * ideas.length); while (pick === lastIndex);
-      lastIndex = pick;
+    $("#moon").hidden = false;
+    $("#hijri-date").textContent = long.format(today);
+    $("#moon-lit").setAttribute("d", moonPath(now.day));
 
-      if (reduceMotion) { show(ideas[pick]); return; }
+    // FR-6.2: walk forward day by day until each Hijri date is found.
+    const targets = [
+      { name: "Ramadan", month: 9, day: 1 },
+      { name: "Eid al-Fitr", month: 10, day: 1 },
+      { name: "Eid al-Adha", month: 12, day: 10 },
+    ];
+    for (let i = 0; i <= 400 && targets.some((t) => t.inDays == null); i++) {
+      const hd = hijri(addDays(today, i));
+      for (const t of targets) if (t.inDays == null && hd.month === t.month && hd.day === t.day) t.inDays = i;
+    }
+    $("#countdowns").replaceChildren(
+      ...targets
+        .filter((t) => t.inDays != null)
+        .sort((a, b) => a.inDays - b.inDays)
+        .map((t) =>
+          h("li", {},
+            h("strong", {}, t.inDays === 0 ? "Today" : t.inDays === 1 ? "1 day" : `${t.inDays} days`),
+            h("span", {}, `until ${t.name}`)
+          )
+        )
+    );
 
-      btn.disabled = true;
-      box.classList.remove("is-landed");
-      box.classList.add("is-spinning");
-      box.setAttribute("aria-busy", "true");
-      let step = 0;
-      const steps = 14;
-      (function flick() {
-        show(ideas[(pick + steps - step) % ideas.length]); // cycles, ends exactly on pick
-        if (step++ < steps) setTimeout(flick, 40 + step * step * 1.6); // slows down like a wheel
-        else {
-          show(ideas[pick]);
-          box.classList.remove("is-spinning");
-          box.classList.add("is-landed");
-          box.removeAttribute("aria-busy");
-          btn.disabled = false;
-          btn.textContent = "Spin again";
-        }
-      })();
-    });
+    // FR-6.3: the greetings the society posts on special days.
+    const occ = C.occasions || {};
+    const greet = $("#moon-greeting");
+    let message = null;
+    if (now.month === 9) message = [`${occ.ramadan} — day ${now.day}`];
+    else if ((now.month === 10 && now.day <= 3) || (now.month === 12 && now.day >= 10 && now.day <= 13))
+      message = [occ.eid.text, h("span", { lang: "ar", dir: "rtl" }, occ.eid.arabic), h("small", {}, occ.eid.meaning)];
+    else if (now.month === 1 && now.day <= 2) message = [occ.muharram];
+    else if (now.month === 3 && now.day === 12) message = [occ.mawlid];
+    if (message) {
+      greet.replaceChildren(...message);
+      greet.hidden = false;
+    }
   }
 
-  /* ---- Theme toggle (FR-1.3) ---- */
+  /* ▸ Page chrome -------------------------------------------------------- */
+
   function setupTheme() {
     const root = document.documentElement;
     const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-    const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches;
+    const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches);
     const sync = () => {
       $(".theme-toggle").setAttribute("aria-label", isDark() ? "Switch to day theme" : "Switch to night theme");
       $('meta[name="theme-color"]').setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
@@ -400,7 +572,6 @@
     sync();
   }
 
-  /* ---- Mobile menu (FR-1.2) ---- */
   function setupMenu() {
     const btn = $(".menu-toggle");
     const links = $("#nav-links");
@@ -410,59 +581,38 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
   }
 
-  /* ---- Fade-in on scroll + counting stats ---- */
+  /** Fade sections in as they scroll into view (IntersectionObserver = no scroll math). */
   function setupReveal() {
-    const countUp = (el) => {
-      const end = Number(el.dataset.count);
-      const start = performance.now();
-      (function step(now) {
-        const t = clamp((now - start) / 1200, 0, 1);
-        el.textContent = Math.round(end * (1 - Math.pow(1 - t, 3))); // ease-out
-        if (t < 1) requestAnimationFrame(step);
-      })(start);
-    };
-
-    if (!("IntersectionObserver" in window)) {
-      $$(".reveal").forEach((el) => el.classList.add("is-visible"));
-      $$("[data-count]").forEach((el) => (el.textContent = el.dataset.count));
-      return;
-    }
+    const items = $$(".reveal");
+    if (!("IntersectionObserver" in window)) return items.forEach((el) => el.classList.add("is-visible"));
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-visible");
-        if (!reduceMotion) $$("[data-count]", entry.target).forEach(countUp);
         io.unobserve(entry.target);
       });
-    }, { threshold: 0.15 });
-    $$(".reveal").forEach((el) => io.observe(el));
+    }, { threshold: 0.12 });
+    items.forEach((el) => io.observe(el));
   }
 
   /* ▸ Start -------------------------------------------------------------- */
 
   renderBindings();
-  renderHeroExtras();
-  renderPostcards();
-  renderCrew();
-  renderJoinAndFooter();
-  renderStops("all");
+  renderLinks();
+  renderNextBadge();
+  renderMotto();
+  renderPillars();
+  renderHighlights();
+  renderFlyers("all");
+  renderTeam();
+  renderInvite();
 
-  setupLogbook();
+  setupPorthole();
+  setupStory();
   setupFilters();
-  setupCompass();
-  setupSpinner();
+  setupDetails();
+  setupMoon();
   setupTheme();
   setupMenu();
-  setupReveal(); // last, so it also sees the elements rendered above
-
-  // Keep the route correct while scrolling, resizing, and once fonts have loaded.
-  let ticking = false;
-  window.addEventListener("scroll", () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { updateRoute(); ticking = false; });
-  }, { passive: true });
-  window.addEventListener("resize", layoutRoute);
-  if (document.fonts) document.fonts.ready.then(layoutRoute);
-  if ("ResizeObserver" in window) new ResizeObserver(layoutRoute).observe($("#route"));
+  setupReveal(); // last, so it also sees everything rendered above
 })();

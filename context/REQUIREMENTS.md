@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v1 — awaiting review by the maintainer |
+| **Status** | Draft v2 — rebuilt from the society's Instagram (@seyyah.society) |
 | **Owner / maintainer** | Single maintainer (student), assisted by Claude Code |
 | **Last updated** | 2026-11-21 |
 
@@ -10,190 +10,204 @@
 > Before adding a feature, add or change a requirement here first, then build it.
 > Each requirement has an ID (e.g. `FR-3.2`) so commits and pull requests can refer to it.
 
+### Changelog
+- **v2:** v1 invented a "travel club" identity. v2 is based on the real society as shown on
+  Instagram: a sisterhood for Muslim women in Dallas, with the brand taken from the logo and flyers (§3).
+- **v1:** first draft (sample content, travel theme).
+
 ---
 
-## 1. Purpose
+## 1. Who we are (source: Instagram bio)
 
-Give Seyyah Society a public home on the web that:
+> 🌙 *An exclusive club for Muslim women, offering a supporting space for meaningful dialogue and fun activities* 💙
+> 📍 MCE Youth – Dallas
 
-1. Explains who the society is and what it values.
-2. Shows the journeys (trips and events) it has made and is planning.
-3. Turns visitors into members through a clear way to join.
-4. Feels **unique and interactive**, matching the name *seyyah* ("traveler"), not like a generic template.
+**Seyyah** means *traveler*. The logo shows a paper boat sailing on a wave under a crescent moon:
+sisters travelling together. The website should feel like the Instagram feed come to life.
 
-## 2. Audience
+## 2. Purpose & audience
 
-| Who | What they need |
+| Who | What they need from the site |
 |---|---|
-| Prospective members (students) | What we do, when we meet, how to join, in under a minute |
-| Current members | Upcoming journeys and dates |
-| Partners / faculty / sponsors | Credibility: past activity, team, contact details |
-| The maintainer | Content updates in minutes, without touching layout code |
+| Muslim women and girls in the Dallas area (prospective members) | What Seyyah is, that it is warm and welcoming, and how to join (the form) |
+| Current members | Upcoming gatherings: date, time, place, what to bring, add to calendar |
+| Parents / community / partners (e.g. Raindrop Education) | Trust: real activity, faith-centred programmes, a clear contact |
+| The maintainer | Update events in minutes, editing one file |
 
-## 3. Scope
+## 3. Brand (extracted from the logo & flyers)
 
-### In scope (v1)
-A single-page, static website with the sections in §4, deployed for free on GitHub Pages.
+| Element | Value | Where it comes from |
+|---|---|---|
+| Powder blue | `#BFD5E9` | logo circle |
+| Mist blue | `#E1EBF3` | logo highlight |
+| Navy | `#1B3A5C` | "SEYYAH" lettering, wave |
+| Steel blue | `#7294B4` | second wave |
+| Royal blue | `#2E5AA8` | Mawlid / Eid flyers |
+| Gold | `#D4A445` | crescents, lanterns, stars (Itikaf, Ramadan) |
+| Rose | `#F2B5C4` | Muharram, Eid Mubarak and Galentine's flyers |
+| Cream | `#F8F5EE` | Fall Special and Eid party paper |
+| Display font | Classic high-contrast serif, caps (→ *Cormorant Garamond*) | logo lettering |
+| Script font | Flowing calligraphic script (→ *Great Vibes*) | "Seyyah Eid Party", "Muharram Mubarak" |
+| Body font | Clean geometric sans, letter-spaced caps for labels (→ *Montserrat*) | flyer details |
+| Arabic | Naskh (→ *Amiri*) | duas on Muharram and Eid posts |
+| Motifs | crescent moon, paper boat, waves, stars/sparkles, lanterns, botanical line art, gingham | across the feed |
+| Voice | warm, faith-centred, "sisters", joyful: *"sisterhood, joy, and faith"*, *"Good food, kind people, brighter days ♡"* | captions & flyers |
+| Night mode | deep navy + gold, like the *Itikaf Night* flyer | |
 
-### Out of scope (v1)
-- User accounts, logins, admin panel
-- A server or database (sign-ups go to an external form, such as Google Forms)
-- Payments or ticketing
-- Blog / CMS
-- Multiple languages (see open question Q3)
+## 4. Scope
+
+**In scope (v2):** a single-page static site with the sections in §5, deployed on GitHub Pages.
+
+**Out of scope:** accounts and logins, a database, payments, an automatic Instagram feed
+(Instagram's API needs a business account and tokens, which is too much to maintain for one person).
 
 ---
 
-## 4. Functional requirements
+## 5. Functional requirements
 
 ### FR-1 Navigation & global
 | ID | Requirement |
 |---|---|
-| FR-1.1 | A sticky top bar shows the logo/name and links to every section. |
-| FR-1.2 | On small screens the links collapse into a menu button. |
-| FR-1.3 | A theme toggle switches light ("day") and dark ("night voyage") modes. The default follows the device setting, and the choice is remembered. |
-| FR-1.4 | Footer shows social links, contact email, and the current year (computed automatically). |
+| FR-1.1 | A sticky top bar with the **real logo** and links to each section. Collapses to a menu on phones. |
+| FR-1.2 | Day / night theme toggle. Day = powder-blue sky, night = Itikaf navy & gold. Follows the device setting by default and remembers the choice. |
+| FR-1.3 | Footer: Instagram link, partner(s) (e.g. Raindrop Education), current year. |
 
-### FR-2 Hero
+### FR-2 Hero: "the logo, alive"
 | ID | Requirement |
 |---|---|
-| FR-2.1 | Shows a dictionary-style definition of *seyyah* (word, word type, meaning). |
-| FR-2.2 | Shows the society name, tagline and two calls to action: "See our journeys" and "Join the crew". |
-| FR-2.3 | An interactive **compass** whose needle follows the visitor's cursor/finger and drifts on its own when idle. |
-| FR-2.4 | A badge announces the **next upcoming journey** and how many days are left, computed from today's date. Hidden if nothing is upcoming. |
-| FR-2.5 | A stats strip (journeys completed, places visited, crew size) is computed from the content, never typed by hand. |
+| FR-2.1 | A circular scene echoing the logo: crescent moon, paper boat, layered navy/steel/powder waves, stars. |
+| FR-2.2 | The waves move gently. The boat bobs, and **follows the visitor's cursor/finger** along the water. |
+| FR-2.3 | Arabic greeting (السلام عليكم) with its meaning, the name in logo-style serif caps, the bio, and the location. |
+| FR-2.4 | Calls to action: "Join the sisterhood" (sign-up form) and "Upcoming gatherings". |
+| FR-2.5 | A badge for the **next gathering** with a countdown, computed from today's date. Hidden if none. |
+| FR-2.6 | Below the hero, a banner with the society's own words: *Good food · kind people · brighter days ♡*. |
 
-### FR-3 About: "Postcards"
+### FR-3 About: "A space for sisters"
 | ID | Requirement |
 |---|---|
-| FR-3.1 | A short intro paragraph about the society. |
-| FR-3.2 | Each value appears as a postcard: icon + title on the front, explanation on the back. |
-| FR-3.3 | Clicking/tapping (or Enter/Space) flips a postcard. Works without a mouse. |
+| FR-3.1 | Three pillars from the bio: **Sisterhood & support**, **Meaningful dialogue**, **Fun activities**, each with real examples. |
 
-### FR-4 Journeys: "The Route" (core feature)
+### FR-4 Highlights (Instagram-story style)
 | ID | Requirement |
 |---|---|
-| FR-4.1 | Journeys are shown as stops on a winding route, oldest at the top and the future at the bottom. |
-| FR-4.2 | The route line **draws itself as the visitor scrolls**, and a traveler marker moves along it. |
-| FR-4.3 | Stops the traveler has passed light up. |
-| FR-4.4 | Each stop shows date, title, place and emoji pin, stamped **Visited**, **Next** or **Upcoming** based on today's date. |
-| FR-4.5 | Clicking a stop opens a detail dialog (description + optional link). Esc or the close button closes it. |
-| FR-4.6 | Filter chips: *All / Visited / Upcoming*. The route redraws for the filtered set. |
-| FR-4.7 | The route recalculates when the window is resized. |
+| FR-4.1 | Round "highlight" bubbles, like the Instagram highlights (Nights of Wisdom, Ramadan Special, …). |
+| FR-4.2 | Clicking one opens a **story viewer**: progress bars, auto-advance, tap/click or ←/→ to move, Esc to close. |
+| FR-4.3 | With reduced motion, the story does not auto-advance. |
 
-### FR-5 "Where next?" spinner
+### FR-5 Gatherings: "flyer wall"
 | ID | Requirement |
 |---|---|
-| FR-5.1 | A button "spins" through destination ideas and lands on a random one, showing place, emoji and reason. |
-| FR-5.2 | The result is announced to screen readers. |
-| FR-5.3 | A "Suggest your own" link opens an email to the society. |
+| FR-5.1 | Every event appears as a mini flyer whose design echoes its real Instagram flyer (gingham picnic, Itikaf night, botanical fall, …). The theme is chosen per event in `content.js`. |
+| FR-5.2 | Upcoming events come first (soonest first), then past events (most recent first). |
+| FR-5.3 | Filter: *Upcoming / Past / All*. The default is All. |
+| FR-5.4 | Clicking a flyer opens details: date, time, place, description, optional link. |
+| FR-5.5 | Upcoming events offer **Add to calendar** (downloads an `.ics` file; all-day if no time is given). |
+| FR-5.6 | Past/upcoming status and the "Next" ribbon are computed from the date, never typed by hand. |
+| FR-5.7 | On phones the flyer wall is a horizontal, swipeable row (scroll-snap) instead of a long column. |
 
-### FR-6 Crew: "Passport stamps"
+### FR-6 Tonight's moon (Hijri calendar)
 | ID | Requirement |
 |---|---|
-| FR-6.1 | Each member appears as a passport stamp: photo (or initials if none), name, role, department. |
-| FR-6.2 | Stamps are slightly tilted (always the same tilt per member, not random on every load) and straighten on hover/focus. |
+| FR-6.1 | Shows today's Hijri date (Umm al-Qura calendar, via the browser's `Intl`) and a drawing of the moon's approximate phase. |
+| FR-6.2 | Countdowns to the next **Ramadan**, **Eid al-Fitr** and **Eid al-Adha**, computed automatically, with zero maintenance. |
+| FR-6.3 | On special days it shows the greeting the society posts (Ramadan Mubarak, Eid Mubarak + تقبل الله منا ومنكم, Muharram Mubarak). |
+| FR-6.4 | A note that dates may differ by a day depending on moon sighting. Hidden entirely if the browser lacks Hijri calendar support. |
 
-### FR-7 Join: "Boarding pass"
+### FR-7 Team (optional)
 | ID | Requirement |
 |---|---|
-| FR-7.1 | A boarding-pass card shows meeting time and place. |
-| FR-7.2 | A "Join" button opens the external sign-up form (`joinUrl`). Hidden if no URL is set. |
-| FR-7.3 | A contact email link is always shown. |
+| FR-7.1 | Shows team members (name, role, optional photo, otherwise initials). |
+| FR-7.2 | **The section is hidden when the team list is empty** (the default, for privacy, until the board decides). |
+
+### FR-8 Join: "You are invited"
+| ID | Requirement |
+|---|---|
+| FR-8.1 | An invitation card in the style of the flyers: who it's for, where, and how to join. |
+| FR-8.2 | "RSVP / Join" button → the Google Form from the Instagram bio. "Follow us" → Instagram. |
+| FR-8.3 | Email shown only if one is set. |
 
 ---
 
-## 5. Non-functional requirements
+## 6. Non-functional requirements
 
 ### NFR-1 Maintainability (highest priority)
 | ID | Requirement |
 |---|---|
-| NFR-1.1 | **All editable content lives in one file: `js/content.js`.** Adding a journey or member must never require editing HTML, CSS or layout JS. |
+| NFR-1.1 | **All editable content lives in `js/content.js`.** Adding an event never requires editing HTML, CSS or layout JS. |
 | NFR-1.2 | No framework, no build step, no `npm install`. Plain HTML + CSS + JavaScript. |
-| NFR-1.3 | The site works by double-clicking `index.html` (no local server needed). |
-| NFR-1.4 | A content checker (`node scripts/check-content.mjs`) catches common mistakes: bad dates, missing fields, broken structure. CI runs it before every deploy. |
-| NFR-1.5 | Code is commented for a learner: each file says what it is for, and each function says what it does. |
-| NFR-1.6 | A `README.md` explains editing, running and deploying step by step. |
+| NFR-1.3 | Works by double-clicking `index.html` (no server). |
+| NFR-1.4 | `node scripts/check-content.mjs` validates content (dates, times, themes, links, required fields). CI runs it before every deploy. |
+| NFR-1.5 | Code is commented for a learner. |
+| NFR-1.6 | `README.md` explains editing, running and deploying. |
 
 ### NFR-2 Accessibility
 | ID | Requirement |
 |---|---|
-| NFR-2.1 | Every interactive element is usable by keyboard and has a visible focus style. |
-| NFR-2.2 | Respects `prefers-reduced-motion`: animations are reduced or disabled. |
-| NFR-2.3 | Text colour contrast meets WCAG AA in both themes. |
-| NFR-2.4 | Decorative graphics are hidden from screen readers. Meaningful ones have labels. |
+| NFR-2.1 | Everything usable by keyboard, with visible focus. Dialogs trap focus (native `<dialog>`). |
+| NFR-2.2 | Respects `prefers-reduced-motion`. |
+| NFR-2.3 | Text contrast meets WCAG AA in both themes and on every flyer theme. |
+| NFR-2.4 | Arabic text is marked `lang="ar" dir="rtl"`. Decorative art is hidden from screen readers. |
 
 ### NFR-3 Responsiveness & performance
 | ID | Requirement |
 |---|---|
-| NFR-3.1 | Works from 320 px phone width to large desktop, with no horizontal scrolling. |
-| NFR-3.2 | No images required. Graphics are inline SVG/CSS. Total page weight < 200 KB, excluding fonts and member photos. |
-| NFR-3.3 | Only external dependency: Google Fonts. The site stays readable if fonts fail to load. |
+| NFR-3.1 | 320 px phone to large desktop, with no horizontal scroll. |
+| NFR-3.2 | Illustrations are inline SVG/CSS. Page weight < 300 KB excluding fonts and photos. |
+| NFR-3.3 | Only external dependency: Google Fonts. Readable if fonts fail. |
 
 ### NFR-4 Security & privacy
 | ID | Requirement |
 |---|---|
-| NFR-4.1 | Content is inserted with `textContent` / DOM APIs, never `innerHTML` with content strings, so a typo can't break or inject markup. |
-| NFR-4.2 | No trackers or analytics in v1. |
+| NFR-4.1 | Content is inserted with `textContent` / DOM APIs, never `innerHTML` with content strings. |
+| NFR-4.2 | No trackers or analytics. |
+| NFR-4.3 | **No member photos or names without consent.** Private addresses (e.g. a sister's house, the Itikaf location) are never published. Write "shared in WhatsApp" instead. |
 
 ### NFR-5 Hosting
 | ID | Requirement |
 |---|---|
-| NFR-5.1 | Deployed automatically to GitHub Pages by a GitHub Actions workflow on every push to `main`. |
+| NFR-5.1 | Deployed to GitHub Pages by GitHub Actions on every push to `main`. |
 
 ---
 
-## 6. Content model (`js/content.js`)
+## 7. Content model (`js/content.js`)
 
-| Key | Shape | Notes |
+| Key | Shape |
+|---|---|
+| `site` | `{ name, greeting{arabic,meaning}, bio, location, definition, instagram, joinUrl, email?, locale }` |
+| `motto` | list of short phrases for the banner |
+| `pillars` | `[{ icon, title, text, examples[] }]` |
+| `highlights` | `[{ title, cover (emoji), slides[{ heading, text }] }]` |
+| `events` | `[{ date:"YYYY-MM-DD", time?:"HH:MM-HH:MM", title, place, theme, description, link? }]` |
+| `team` | `[{ name, role, photo? }]`, may be empty |
+| `partners` | `[{ name, url? }]` |
+
+Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `gingham`, `candy`, `dawn`, `lantern`, `blush`.
+
+## 8. Acceptance criteria
+
+- [x] Every FR works on desktop (1280 px) and phone (375 px), in day and night themes.
+- [x] Adding an event to `content.js` alone makes it appear in the right place, with the right status.
+- [x] `node scripts/check-content.mjs` passes, and fails on a bad date, time or theme.
+- [x] Keyboard-only walkthrough works, including the story viewer and the event dialog.
+- [x] No console errors and no horizontal scroll.
+- [ ] Pushing to `main` publishes the site.
+
+## 9. Open questions for the maintainer
+
+| # | Question | Current default |
 |---|---|---|
-| `site` | `{ name, tagline, definition{word,kind,meaning}, email, joinUrl, locale, socials[{label,url}] }` | `locale` controls date format, e.g. `"en-GB"`, `"tr-TR"` |
-| `meetings` | `{ when, where }` | Shown on the boarding pass |
-| `about` | `{ intro, values[{icon,title,back}] }` | 3 values recommended |
-| `journeys` | `[{ date:"YYYY-MM-DD", title, place, emoji, description, link? }]` | Any order. Past/upcoming is automatic. |
-| `ideas` | `[{ emoji, place, why }]` | At least 2 for the spinner |
-| `team` | `[{ name, role, from, photo? }]` | `photo` = path like `"assets/ayse.jpg"` |
+| Q1 | Full Google Form URL (the Instagram bio link is cut off in the screenshot) | Button goes to the Instagram profile |
+| Q2 | Original logo file (PNG/SVG, high resolution) | 174 px crop from the screenshot |
+| Q3 | Venue address: flyers say **1100** Geomap Ln, the Mawlid flyer says **11100** Geomap Ln. Which is right? | 1100 |
+| Q4 | Show the board/team on the site? Names only, or with photos? | Hidden |
+| Q5 | What does "MCE" stand for, and should it be linked? | Text only |
+| Q6 | Contact email? | Hidden; Instagram DM |
+| Q7 | Descriptions of the highlights (Nights of Wisdom etc.) are drafted from the flyers. Please review the wording. | Draft |
+| Q8 | Custom domain? | `github.io` address |
 
-## 7. File structure
+## 10. Future ideas (backlog)
 
-```
-index.html            page skeleton (sections, compass SVG)
-css/style.css         all styling; colours are tokens at the top
-js/content.js         ← ALL CONTENT (edit this)
-js/main.js            behaviour: renders content, interactions
-scripts/check-content.mjs   content validator
-assets/               favicon, member photos
-context/              requirements & project notes (this file)
-.github/workflows/    GitHub Pages deploy
-```
-
-## 8. Acceptance criteria (v1 is "done" when…)
-
-- [ ] Every FR above is visibly working in a desktop and a phone-sized browser.
-- [ ] Adding a new journey to `content.js` alone makes it appear on the route, in the right order, with the right stamp.
-- [x] `node scripts/check-content.mjs` passes, and fails on a deliberately broken date.
-- [x] Keyboard-only walkthrough: every link, postcard, stop, filter and button is reachable and works.
-- [x] Light and dark themes are both readable.
-- [ ] Pushing to `main` publishes the site on GitHub Pages.
-
-## 9. Assumptions & open questions
-
-The maintainer should confirm or correct these. Sample content stays clearly marked until then.
-
-| # | Assumption / question | Current default |
-|---|---|---|
-| Q1 | What exactly does Seyyah Society do? (travel, culture, history, all?) | Student society organising trips, city walks and talks |
-| Q2 | Which university/city? Should it be named on the site? | Not named |
-| Q3 | Turkish, English, or both? | English only in v1. A TR/EN toggle is a good v2 feature. |
-| Q4 | Sign-up method? | External Google Form via `joinUrl` |
-| Q5 | Logo and brand colours? | Text logo + compass icon. Palette: paper, ink, terracotta, teal. |
-| Q6 | Custom domain (e.g. seyyahsociety.org)? | Default `github.io` address |
-| Q7 | Real journeys, team, socials, email | Sample placeholders |
-
-## 10. Future ideas (v2+ backlog)
-
-- TR / EN language toggle
-- Photo gallery per journey
-- Embedded real map (Leaflet + OpenStreetMap) as an alternative view
-- "Add to calendar" (.ics) button for upcoming journeys
-- Newsletter sign-up
+- Photo gallery per event (needs consent-friendly photos)
+- Turkish / Arabic translations
+- Prayer-time widget for Dallas
+- Newsletter or WhatsApp join flow
