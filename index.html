@@ -45,6 +45,7 @@
         <a href="#highlights">Highlights</a>
         <a href="#gatherings">Gatherings</a>
         <a href="#moon">Moon</a>
+        <a href="#letter">Letter</a>
         <a href="#join" class="nav-cta">Join</a>
       </nav>
 
@@ -180,6 +181,27 @@
             <p class="moon-note" data-bind="occasions.note"></p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ===================== THE FRIDAY LETTER (FR-9.8) ===================== -->
+    <section id="letter" class="section">
+      <div class="container">
+        <article class="letter reveal" aria-labelledby="letter-title">
+          <span class="letter-seal" aria-hidden="true">☾</span>
+          <p class="eyebrow">every Friday</p>
+          <h2 id="letter-title">The Friday Letter</h2>
+          <p class="lead">A Jumu'ah reminder, what we did this week and what's coming up, with RSVP links. In your inbox every Friday morning.</p>
+          <!-- main.js points this form at Buttondown once newsletter.buttondownUsername is set -->
+          <form class="letter-form" id="letter-form" method="post" target="_blank" hidden>
+            <label class="sr-only" for="letter-email">Email address</label>
+            <input id="letter-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+          </form>
+          <p class="letter-small" id="letter-privacy" hidden>We only use your email for the Friday Letter. Unsubscribe any time.</p>
+          <p class="letter-small" id="letter-soon">Email sign-up opens soon, in shaa Allah. Until then, read it here every Friday.</p>
+          <a class="letter-latest" href="newsletter/latest.html">Read the latest letter →</a>
+        </article>
       </div>
     </section>
 

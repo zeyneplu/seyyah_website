@@ -1,0 +1,96 @@
+# THE FRIDAY LETTER (FR-9)
+# Every Friday morning: builds the newsletter from js/content.js, publishes the
+# web version on the site, and emails it to subscribers through Buttondown.
+#
+# Run it by hand: GitHub → Actions → "Friday Letter" → Run workflow.
+#   email = draft → creates a draft in Buttondown for you to review (safe default)
+#   email = send  → exactly what happens on Friday: publish + email everyone
+#   email = none  → only publish the web version, no email
+#
+# Setup (once): add the repository secret BUTTONDOWN_API_KEY
+# (Settings → Secrets and variables → Actions). Without it, the web version is
+# still published every Friday, and the run shows a warning instead of failing.
+name: Friday Letter
+
+on:
+  schedule:
+    # GitHub's clock is UTC. 13:17 UTC = 8:17 AM in Dallas during summer time (CDT)
+    # and 7:17 AM in winter (CST). Odd minute on purpose: on-the-hour schedules are
+    # the busiest on GitHub and are more often delayed.
+    - cron: "17 13 * * 5"
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Email: draft (review first), send (to everyone), none (web only)"
+        type: choice
+        options: [draft, send, none]
+        default: draft
+      date:
+        description: "Which Friday (YYYY-MM-DD). Leave empty for this Friday."
+        required: false
+      force:
+        description: "Send even if this Friday's letter was already emailed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to commit the letter into newsletter/ (the archive)
+  pages: write      # to redeploy the site
+  id-token: write
+
+concurrency:
+  group: friday-letter
+  cancel-in-progress: false   # never cancel a run that may be halfway through sending
+
+jobs:
+  letter:
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.commit.outputs.published }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check content.js
+        run: node scripts/check-content.mjs
+
+      - name: Build (and send) the Friday Letter
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          # On the Friday schedule there are no inputs, so we choose "send".
+          EMAIL: ${{ github.event_name == 'schedule' && 'send' || inputs.email }}
+          DATE: ${{ inputs.date }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=()
+          if [ "$EMAIL" != "draft" ]; then args+=(--publish); fi   # drafts are for review only
+          if [ "$EMAIL" != "none" ];  then args+=(--email "$EMAIL"); fi
+          if [ -n "$DATE" ];          then args+=(--date "$DATE"); fi
+          if [ "$FORCE" = "true" ];   then args+=(--force); fi
+          node scripts/newsletter.mjs "${args[@]}"
+
+      # Saving the letter in the repo keeps an archive AND counts as activity:
+      # GitHub switches off schedules in public repos after 60 quiet days (NFR-5.2).
+      - name: Commit the letter to the archive
+        id: commit
+        run: |
+          git add newsletter
+          if git diff --cached --quiet; then
+            echo "Nothing new to archive."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Friday Letter $(date -u +%Y-%m-%d)"
+          git push
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+  # A push made by a workflow does not start other workflows (GitHub prevents loops),
+  # so we call the site deploy ourselves.
+  deploy:
+    needs: letter
+    if: needs.letter.outputs.published == 'true'
+    uses: ./.github/workflows/pages.yml

@@ -7,6 +7,7 @@ on:
     branches: [main]
   pull_request:          # on PRs we only run the content check, no deploy
   workflow_dispatch:     # lets you run it by hand from the Actions tab
+  workflow_call:         # lets the Friday Letter workflow redeploy after it archives a letter
 
 permissions:
   contents: read
@@ -37,6 +38,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Take the newest commit on the branch, not the one that started the run.
+          # (When the Friday Letter calls us, it has just pushed the archive commit.)
+          ref: ${{ github.ref }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

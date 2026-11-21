@@ -23,6 +23,8 @@ window.SEYYAH = {
     location: "MCE Youth · Dallas",
     definition: "seyyah (n.) — traveler", // explains the boat in our logo
     instagram: "https://www.instagram.com/seyyah.society/",
+    // The public address of this website (GitHub Pages). Emails use it for links and the logo.
+    url: "https://zeyneplu.github.io/seyyah_website/",
     // TODO: paste the FULL Google Form link from the Instagram bio here.
     joinUrl: "https://www.instagram.com/seyyah.society/",
     email: "", // optional — leave "" to hide
@@ -104,6 +106,9 @@ window.SEYYAH = {
   // Gatherings. Order does not matter — they are sorted automatically.
   // theme = which flyer design to use:
   //   sea · botanical · night · sky · toile · gingham · candy · dawn · lantern · blush
+  // Optional extras used by the Friday Letter:
+  //   rsvp:  "https://forms.gle/…"   a sign-up link just for this gathering
+  //   recap: "Thank you to everyone who came…"   one line shown the Friday after it happened
   // Never publish a private address — write "Shared in our WhatsApp" instead.
   events: [
     {
@@ -200,6 +205,30 @@ window.SEYYAH = {
     { label: "Where", text: "MCE Youth · Plano & Richardson (Dallas)" },
     { label: "How", text: "Fill in our form — event details are shared in our WhatsApp group" },
   ],
+
+  // THE FRIDAY LETTER — the weekly newsletter (FR-9). It is written automatically
+  // from the events above; you only touch this block to change the wording.
+  newsletter: {
+    paused: false, // true = skip sending (e.g. summer break)
+    // TODO (Q9): your Buttondown username, e.g. "seyyah". Leave "" to hide the sign-up form.
+    buttondownUsername: "",
+    // Where the RSVP button goes when an event has no "rsvp" link of its own (Instagram DM).
+    defaultRsvp: "https://ig.me/m/seyyah.society",
+    greeting: { arabic: "جُمُعَة مُبَارَكَة", text: "Jumu'ah Mubarak, dear sisters" },
+    recapDays: 7, // "This week at Seyyah" = gatherings from the last 7 days
+    lookAheadDays: 45, // "Coming up" = gatherings in the next 45 days (max 4)
+    // One reminder per Friday, in rotation. TODO (Q11): board to review the wording.
+    reminders: [
+      { title: "Surah al-Kahf", text: "Read Surah al-Kahf today — the Prophet ﷺ taught that it is a light for you between the two Fridays." },
+      { title: "Salawat", text: "Send abundant salawat upon the Prophet ﷺ today.", arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ" },
+      { title: "The hour of acceptance", text: "There is an hour on Friday in which du'a is answered — many scholars say it is the last hour before Maghrib. Remember a sister in your du'a." },
+      { title: "The best of days", text: "\"The best day on which the sun rises is Friday.\" Make room today for one small, beautiful deed." },
+      { title: "Our weekly Eid", text: "Friday is the weekly Eid of the believers — ghusl, clean clothes, an early start and a grateful heart." },
+    ],
+    // A personal note from the board, shown only in the letter of that exact Friday.
+    // Example: { date: "2026-11-27", text: "Thank you for a beautiful fall — exam week du'as to all of you!" }
+    notes: [],
+  },
 
   // TODO (Q4): leave empty to hide the team section. Example entry:
   // { name: "Name Surname", role: "President", photo: "assets/name.jpg" }

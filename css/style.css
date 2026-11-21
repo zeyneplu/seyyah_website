@@ -399,6 +399,34 @@ img { max-width: 100%; display: block; }
 .moon-greeting small { display: block; font: 400 .85rem var(--font-body); color: var(--night-ink); opacity: .85; }
 .moon-note { font-size: .78rem; opacity: .75; margin: 0; }
 
+/* ---------- 7a+. The Friday Letter (FR-9.8) ---------- */
+.letter {
+  max-width: 720px; margin: 0 auto; text-align: center; position: relative;
+  padding: clamp(40px, 6vw, 60px) clamp(20px, 5vw, 48px) clamp(32px, 5vw, 44px);
+  border-radius: 12px; box-shadow: var(--shadow);
+  /* "Airmail" envelope edge in brand blues. Two backgrounds: the paper colour fills
+     the inside (padding-box), the stripes show only in the transparent border. */
+  border: 9px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    repeating-linear-gradient(-45deg, var(--wave-mid) 0 12px, transparent 12px 20px, var(--sky-bottom) 20px 32px, transparent 32px 40px) border-box;
+}
+.letter-seal { /* gold wax seal with a crescent */
+  position: absolute; top: -30px; left: 50%; translate: -50% 0;
+  width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gold) 70%, #fff), var(--gold));
+  color: var(--night); font-size: 1.7rem; box-shadow: 0 6px 14px -4px rgb(0 0 0 / .35);
+}
+.letter .lead { margin: 0 auto 22px; }
+.letter-form { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 480px; margin: 0 auto 10px; }
+.letter-form input {
+  flex: 1 1 220px; min-width: 0; padding: .85em 1.2em; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 500 1rem var(--font-body);
+}
+.letter-form input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.letter-small { font-size: .85rem; color: var(--ink-soft); margin: 0 0 12px; }
+.letter-latest { font-weight: 600; color: var(--accent); text-decoration: none; border-bottom: 1.5px solid currentColor; }
+
 /* ---------- 7b. Team ---------- */
 .team { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
 .member { display: grid; justify-items: center; text-align: center; width: 150px; }

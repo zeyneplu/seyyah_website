@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v2 — rebuilt from the society's Instagram (@seyyah.society) |
+| **Status** | v2.1 — v2 (from Instagram) + the Friday Letter newsletter (FR-9) |
 | **Owner / maintainer** | Single maintainer (student), assisted by Claude Code |
 | **Last updated** | 2026-11-21 |
 
@@ -11,6 +11,7 @@
 > Each requirement has an ID (e.g. `FR-3.2`) so commits and pull requests can refer to it.
 
 ### Changelog
+- **v2.1:** added FR-9 *The Friday Letter*, a weekly Jumu'ah newsletter, plus NFR-4.4/4.5 and NFR-5.2.
 - **v2:** v1 invented a "travel club" identity. v2 is based on the real society as shown on
   Instagram: a sisterhood for Muslim women in Dallas, with the brand taken from the logo and flyers (§3).
 - **v1:** first draft (sample content, travel theme).
@@ -126,6 +127,24 @@ sisters travelling together. The website should feel like the Instagram feed com
 | FR-8.2 | "RSVP / Join" button → the Google Form from the Instagram bio. "Follow us" → Instagram. |
 | FR-8.3 | Email shown only if one is set. |
 
+### FR-9 The Friday Letter (weekly newsletter)
+Every Friday, subscribers receive an email that celebrates Jumu'ah and keeps them in the loop.
+It is **generated automatically from `content.js`**, so the maintainer never writes it by hand.
+
+| ID | Requirement |
+|---|---|
+| FR-9.1 | **Automatic schedule:** every Friday morning (Dallas time) the letter is built and sent, with no human action needed. |
+| FR-9.2 | **Celebrate Jumu'ah:** opens with جُمُعَة مُبَارَكَة / *Jumu'ah Mubarak*, the date in both calendars (Gregorian and Hijri), and a **Friday reminder** that rotates weekly through a list in `content.js` (Surah al-Kahf, salawat, the hour of acceptance, …). |
+| FR-9.3 | **Optional board note:** a short personal message, tied to a specific Friday's date, so it can never be sent again by accident in a later week. |
+| FR-9.4 | **This week at Seyyah (past):** gatherings from the last 7 days, with an optional `recap` line ("Thank you to the 30 sisters who came…"). The section is left out if there were none. |
+| FR-9.5 | **Coming up (future):** upcoming gatherings in the next ~6 weeks (max 4): date, time, place, description and an **RSVP button**. Link = the event's own `rsvp` link, or else the default RSVP (Instagram DM). |
+| FR-9.6 | A countdown line (e.g. "79 days until Ramadan"), reusing the FR-6 Hijri logic. |
+| FR-9.7 | **Web version:** every letter is also published on the site (`newsletter/latest.html`, plus an archive page per Friday and an index), so it can be shared on Instagram/WhatsApp even before email is set up. |
+| FR-9.8 | **Sign-up on the website:** a "Friday Letter" section with an email form (double opt-in handled by the email service) and a link to the latest letter. The form is hidden until the service is configured. |
+| FR-9.9 | **Safe operation:** manual runs default to creating a *draft* for review. A letter is never emailed twice for the same Friday (a log records sent letters). `newsletter.paused: true` skips weeks, e.g. during a summer break. |
+| FR-9.10 | **Local preview:** `node scripts/newsletter.mjs [--date YYYY-MM-DD]` writes `newsletter/preview.html` to look at before Friday. |
+| FR-9.11 | Email-safe HTML: table layout, inline styles, max 600 px wide, brand colours, readable in Gmail/Apple Mail/Outlook and on phones. Arabic text marked `dir="rtl"`. |
+
 ---
 
 ## 6. Non-functional requirements
@@ -161,11 +180,15 @@ sisters travelling together. The website should feel like the Instagram feed com
 | NFR-4.1 | Content is inserted with `textContent` / DOM APIs, never `innerHTML` with content strings. |
 | NFR-4.2 | No trackers or analytics. |
 | NFR-4.3 | **No member photos or names without consent.** Private addresses (e.g. a sister's house, the Itikaf location) are never published. Write "shared in WhatsApp" instead. |
+| NFR-4.4 | **Subscriber emails never touch this (public) repository.** They live only in the email service. |
+| NFR-4.5 | The email service API key lives only in a GitHub Actions secret (`BUTTONDOWN_API_KEY`), never in code. Without the key, the workflow still publishes the web version and logs a warning instead of failing. |
 
 ### NFR-5 Hosting
 | ID | Requirement |
 |---|---|
 | NFR-5.1 | Deployed to GitHub Pages by GitHub Actions on every push to `main`. |
+| NFR-5.2 | The Friday workflow commits each letter to the archive. This (a) keeps a history and (b) counts as repository activity, because GitHub disables scheduled workflows in public repos after 60 days without any. |
+| NFR-5.3 | Email is sent through **Buttondown** (free up to 100 subscribers; API on all plans; handles unsubscribe and double opt-in). The sending code is one small function, so switching provider later is easy. |
 
 ---
 
@@ -177,9 +200,11 @@ sisters travelling together. The website should feel like the Instagram feed com
 | `motto` | list of short phrases for the banner |
 | `pillars` | `[{ icon, title, text, examples[] }]` |
 | `highlights` | `[{ title, cover (emoji), slides[{ heading, text }] }]` |
-| `events` | `[{ date:"YYYY-MM-DD", time?:"HH:MM-HH:MM", title, place, theme, description, link? }]` |
+| `events` | `[{ date:"YYYY-MM-DD", time?:"HH:MM-HH:MM", title, place, theme, description, link?, rsvp?, recap? }]` |
 | `team` | `[{ name, role, photo? }]`, may be empty |
 | `partners` | `[{ name, url? }]` |
+| `newsletter` | `{ paused, buttondownUsername, defaultRsvp, greeting{arabic,text}, reminders[{title,text,arabic?}], notes[{date,text}], recapDays, lookAheadDays }` |
+| `site.url` | the public address of the website (needed for links and the logo in emails) |
 
 Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `gingham`, `candy`, `dawn`, `lantern`, `blush`.
 
@@ -191,6 +216,9 @@ Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `g
 - [x] Keyboard-only walkthrough works, including the story viewer and the event dialog.
 - [x] No console errors and no horizontal scroll.
 - [ ] Pushing to `main` publishes the site.
+- [x] A Friday letter is generated from content alone, with the right past/upcoming events, and passes a visual check at 600 px and on a phone.
+- [x] Running the workflow without an API key publishes the web version and does not fail.
+- [x] The email request to the service is correct (checked against a local mock server), and is not repeated for the same Friday.
 
 ## 9. Open questions for the maintainer
 
@@ -204,10 +232,14 @@ Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `g
 | Q6 | Contact email? | Hidden; Instagram DM |
 | Q7 | Descriptions of the highlights (Nights of Wisdom etc.) are drafted from the flyers. Please review the wording. | Draft |
 | Q8 | Custom domain? | `github.io` address |
+| Q9 | Create the Buttondown account. What username (e.g. `seyyah`), and which club email should replies go to? | Not set; sign-up form hidden |
+| Q10 | Send time: Friday ~8 AM Dallas time OK? (before Jumu'ah prayer) | 8:17 AM CDT / 7:17 AM CST |
+| Q11 | Please have the board review the Friday reminders (religious wording). | Draft of 5 reminders |
 
 ## 10. Future ideas (backlog)
 
 - Photo gallery per event (needs consent-friendly photos)
 - Turkish / Arabic translations
 - Prayer-time widget for Dallas
-- Newsletter or WhatsApp join flow
+- WhatsApp join flow
+- Per-event RSVP forms (Google Forms) linked from flyers and the letter

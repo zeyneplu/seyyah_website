@@ -45,6 +45,52 @@ node scripts/check-content.mjs
 It explains problems in plain English: bad dates, wrong time format, unknown flyer theme, missing fields.
 GitHub runs the same check, so a broken `content.js` never gets published.
 
+## The Friday Letter (weekly newsletter)
+
+Every Friday morning a newsletter goes out **by itself**. It is written from `js/content.js`:
+
+| Part of the letter | Where it comes from |
+|---|---|
+| جُمُعَة مُبَارَكَة / Jumu'ah Mubarak + both dates | automatic |
+| Friday reminder (al-Kahf, salawat, …) | `newsletter.reminders`, one per week in rotation |
+| Note from the board | `newsletter.notes`, only on the Friday whose `date` matches |
+| This week at Seyyah | events from the last 7 days (+ their optional `recap` line) |
+| Coming up + RSVP button | events in the next 45 days (an event's `rsvp` link, or else Instagram DM) |
+| Ramadan / Eid countdown | automatic |
+
+**Your weekly routine:** keep `events` up to date, as you already do. Optionally, add a `recap` after a
+gathering or a `notes` entry for a personal message. That's it.
+
+Preview any Friday before it goes out:
+
+```bash
+node scripts/newsletter.mjs --date 2026-11-27
+```
+
+Then open `newsletter/preview.html`. Every sent letter is also published on the site
+(`newsletter/latest.html` and an archive at `newsletter/index.html`), so you can share it on Instagram and WhatsApp too.
+
+### One-time setup for email
+
+Until this is done, the letter is still published on the website every Friday. It just isn't emailed.
+
+1. Create a free account at [buttondown.com](https://buttondown.com) with the club's email.
+   (Free for up to 100 subscribers. Check their pricing page for current limits.)
+2. Put your Buttondown username in `content.js` → `newsletter.buttondownUsername`. The sign-up form
+   appears on the website automatically.
+3. In Buttondown, create an **API key that is allowed to send** (Settings → API).
+4. On GitHub: **Settings → Secrets and variables → Actions → New repository secret**,
+   with name `BUTTONDOWN_API_KEY` and the key as the value. *Never* put the key in a file in this repo.
+5. Test it: **Actions → Friday Letter → Run workflow → email: `draft`**. This creates a draft in
+   Buttondown without sending anything. Check it there, then the schedule takes over on Friday.
+
+Good to know:
+- Need a break (summer, exams)? Set `newsletter.paused: true`.
+- A letter is never emailed twice for the same Friday: `newsletter/log.json` remembers what was sent.
+- If a Friday run fails, GitHub emails you. Fix the problem, then run the workflow by hand with `email: send`.
+- GitHub turns off schedules in public repos after 60 days without commits. The workflow commits each
+  letter to the archive, which keeps the schedule alive.
+
 ## Changing the look
 
 - Page colours and fonts: the **design tokens** at the top of `css/style.css` (`--ink`, `--primary`, `--gold`, …).
@@ -61,9 +107,13 @@ css/style.css              all styling, in numbered parts
 js/content.js              ← ALL CONTENT
 js/main.js                 turns content into page elements, plus all interactions
 scripts/check-content.mjs  content validator
+scripts/newsletter.mjs     builds (and sends) the Friday Letter
+scripts/lib/content.mjs    shared helpers for the scripts: load content, dates, Hijri
+newsletter/                published letters (latest.html, one page per Friday, index.html, log.json)
 assets/                    logo, favicon, photos
 context/REQUIREMENTS.md    requirements + brand sheet (the source of truth)
-.github/workflows/pages.yml  automatic publishing to GitHub Pages
+.github/workflows/pages.yml       automatic publishing to GitHub Pages
+.github/workflows/newsletter.yml  the Friday Letter schedule
 ```
 
 The key idea is the **separation of content, logic and presentation**: `content.js` holds the data,
@@ -86,6 +136,13 @@ These are the interesting parts of `js/main.js`, in order:
 5. **The `.ics` file.** It generates a standard calendar file in the browser and downloads it with a `Blob`, with no server needed.
 6. **The moon.** It uses the browser's built-in Hijri calendar (`Intl.DateTimeFormat` with `islamic-umalqura`) and draws the moon phase from half a circle plus half an ellipse.
 7. **Accessibility.** It uses the native `<dialog>`, `aria-pressed`, `aria-live`, `lang="ar" dir="rtl"`, and `prefers-reduced-motion`.
+
+And in `scripts/newsletter.mjs`:
+
+8. **Pure functions.** `gather(date)` always returns the same letter for the same content and date, so you can preview any Friday, past or future.
+9. **Email HTML.** It uses tables and inline styles because email apps don't support modern CSS. Text is escaped with `esc()`, the server-side twin of `textContent`.
+10. **Idempotency.** Running "send" twice must not email people twice, so `log.json` records what was sent. It's a key idea in any system that talks to the outside world.
+11. **Testing with a mock.** Setting `BUTTONDOWN_API_URL` points the script at a fake server, so the request can be checked without sending a real email.
 
 ## Working with Claude Code
 

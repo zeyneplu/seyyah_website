@@ -11,6 +11,7 @@
    ▸ Story viewer    Instagram-style highlights (FR-4)
    ▸ Gatherings      flyer wall, details dialog, calendar file (FR-5)
    ▸ Moon            Hijri date, moon phase, countdowns (FR-6)
+   ▸ Friday Letter   newsletter sign-up form (FR-9.8)
    ▸ Page chrome     theme, menu, fade-in
    ▸ Start           runs everything
    ========================================================================== */
@@ -553,6 +554,23 @@
     }
   }
 
+  /* ▸ Friday Letter sign-up (FR-9.8) ------------------------------------ */
+
+  /**
+   * The form is a plain HTML form that posts straight to Buttondown — no
+   * JavaScript needed to submit it. We only switch it on once a username is set;
+   * Buttondown then handles the confirmation email (double opt-in).
+   */
+  function setupLetter() {
+    const username = (C.newsletter || {}).buttondownUsername;
+    if (!username) return; // not set up yet → the "opens soon" note stays visible
+    const form = $("#letter-form");
+    form.action = `https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(username)}`;
+    form.hidden = false;
+    $("#letter-privacy").hidden = false;
+    $("#letter-soon").hidden = true;
+  }
+
   /* ▸ Page chrome -------------------------------------------------------- */
 
   function setupTheme() {
@@ -612,6 +630,7 @@
   setupFilters();
   setupDetails();
   setupMoon();
+  setupLetter();
   setupTheme();
   setupMenu();
   setupReveal(); // last, so it also sees everything rendered above
