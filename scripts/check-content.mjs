@@ -57,6 +57,8 @@ requireFields(C.events, "events", ["date", "title", "place", "theme"]);
 (C.events || []).forEach((e, i) => {
   const name = `events[${i}] ("${e.title}")`;
   if (e.date && !isRealDate(e.date)) fail(`${name} has date "${e.date}" — use a real date as YYYY-MM-DD`);
+  if (e.endDate != null && !isRealDate(e.endDate)) fail(`${name} has endDate "${e.endDate}" — use a real date as YYYY-MM-DD (or remove it for a one-day gathering)`);
+  else if (e.endDate && e.date && e.endDate < e.date) fail(`${name} ends (${e.endDate}) before it starts (${e.date})`);
   if (e.time && !isTimeRange(e.time)) fail(`${name} has time "${e.time}" — use 24-hour "HH:MM-HH:MM", e.g. "18:00-21:00"`);
   if (e.theme && !THEMES.includes(e.theme)) fail(`${name} has theme "${e.theme}" — choose one of: ${THEMES.join(", ")}`);
   for (const f of ["link", "rsvp"]) if (e[f] && !isUrl(e[f])) fail(`${name} ${f} should start with https://`);
@@ -107,5 +109,5 @@ if (errors.length) {
   process.exit(1);
 }
 const todayIso = new Date().toISOString().slice(0, 10);
-const upcoming = C.events.filter((e) => e.date >= todayIso).length;
+const upcoming = C.events.filter((e) => (e.endDate || e.date) >= todayIso).length;
 console.log(`✓ content.js looks good — ${C.events.length} events (${upcoming} upcoming), ${C.highlights.length} highlights, ${C.team.length} team members, ${N.reminders.length} Friday reminders.`);

@@ -75,6 +75,9 @@ function occasionFor(iso) {
  * Everything that goes into one Friday's letter. Pure function: same content +
  * same date → same letter. That makes it easy to preview and to test.
  */
+/** The last day of a gathering: its endDate for a retreat or camp, otherwise its only day (FR-5.8). */
+const lastDay = (e) => e.endDate || e.date;
+
 function gather(date) {
   const events = [...C.events].sort((a, b) => a.date.localeCompare(b.date));
   const since = addDays(date, -N.recapDays);
@@ -90,8 +93,9 @@ function gather(date) {
     occasion: occasionFor(date),
     reminder,
     note: (N.notes || []).find((n) => n.date === date) || null,
-    past: events.filter((e) => e.date >= since && e.date < date), // the week behind us
-    upcoming: events.filter((e) => e.date >= date && e.date <= until).slice(0, 4), // what's ahead
+    // A gathering counts as "past" only once its last day is over; until then it is still "coming up".
+    past: events.filter((e) => lastDay(e) >= since && lastDay(e) < date), // the week behind us
+    upcoming: events.filter((e) => lastDay(e) >= date && e.date <= until).slice(0, 4), // what's ahead
     countdowns: holidayCountdowns(date),
   };
   const short = formatDate(date, { month: "short", day: "numeric" }, locale);
@@ -131,7 +135,11 @@ const box = (html, style) =>
  * inside an email, or "../" for the web version (so it also works from disk).
  */
 function renderLetter(l, base) {
-  const when = (e) => [formatDate(e.date, { weekday: "long", month: "short", day: "numeric" }, locale), formatTimeRange(e.time, locale)].filter(Boolean).join(" · ");
+  const isMultiDay = (e) => lastDay(e) !== e.date;
+  const shortDay = (iso) => formatDate(iso, { weekday: "short", month: "short", day: "numeric" }, locale);
+  /** "Friday, Dec 18", or for several days "Fri, Dec 18 – Mon, Dec 21" (FR-5.8). */
+  const days = (e) => (isMultiDay(e) ? `${shortDay(e.date)} – ${shortDay(lastDay(e))}` : formatDate(e.date, { weekday: "long", month: "short", day: "numeric" }, locale));
+  const when = (e) => [days(e), formatTimeRange(e.time, locale)].filter(Boolean).join(" · ");
   const rows = [];
 
   // Header: the Jumu'ah greeting in both languages and both calendars (FR-9.2)
@@ -171,7 +179,8 @@ function renderLetter(l, base) {
   // Coming up, with RSVP (FR-9.5)
   const upcomingHtml = l.upcoming.length
     ? l.upcoming.map((e) => {
-        const isToday = e.date === l.date;
+        // A small gold label when the gathering is today, or a retreat is starting or already running.
+        const today = e.date === l.date ? (isMultiDay(e) ? "STARTS TODAY" : "TODAY") : e.date < l.date ? "HAPPENING NOW" : "";
         return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;border:1px solid ${COLOR.mist};border-radius:12px;margin-bottom:16px;">
           <tr>
             <td width="72" valign="top" align="center" style="background:${COLOR.mist};border-radius:12px 0 0 12px;padding:14px 4px;">
@@ -180,9 +189,9 @@ function renderLetter(l, base) {
               <p style="${t(11, SANS, `font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:${COLOR.soft};`)}">${esc(formatDate(e.date, { month: "short" }, locale))}</p>
             </td>
             <td valign="top" style="padding:14px 16px;">
-              ${isToday ? `<p style="${t(11, SANS, `font-weight:bold;letter-spacing:2px;color:${COLOR.goldText};`)}">TODAY</p>` : ""}
+              ${today ? `<p style="${t(11, SANS, `font-weight:bold;letter-spacing:2px;color:${COLOR.goldText};`)}">${today}</p>` : ""}
               <p style="${t(20, SERIF, `font-weight:bold;line-height:1.25;color:${COLOR.navy};`)}">${esc(e.title)}</p>
-              <p style="${t(13, SANS, `color:${COLOR.soft};margin:4px 0 8px;`)}">${esc([formatTimeRange(e.time, locale), e.place].filter(Boolean).join(" · "))}</p>
+              <p style="${t(13, SANS, `color:${COLOR.soft};margin:4px 0 8px;`)}">${esc([isMultiDay(e) ? days(e) : "", formatTimeRange(e.time, locale), e.place].filter(Boolean).join(" · "))}</p>
               <p style="${t(15, SANS, `color:${COLOR.navy};`)}">${esc(e.description || "")}</p>
               <p style="margin:14px 0 0;">${button(e.rsvp || N.defaultRsvp, "RSVP")}
                 &nbsp; <a href="${esc(base)}#gatherings" style="font-family:${SANS};font-size:13px;color:${COLOR.navy};">Details</a></p>

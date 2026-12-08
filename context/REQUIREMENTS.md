@@ -11,7 +11,7 @@
 > Each requirement has an ID (e.g. `FR-3.2`) so commits and pull requests can refer to it.
 
 ### Changelog
-- **v2.2:** added FR-1.4 (link previews). FR-9.7: the email's "Read online" link now opens that Friday's own page.
+- **v2.2:** added FR-1.4 (link previews) and FR-5.8 (gatherings that last several days, `endDate`). FR-9.7: the email's "Read online" link now opens that Friday's own page.
 - **v2.1:** added FR-9 *The Friday Letter*, a weekly Jumu'ah newsletter, plus NFR-4.4/4.5 and NFR-5.2.
 - **v2:** v1 invented a "travel club" identity. v2 is based on the real society as shown on
   Instagram: a sisterhood for Muslim women in Dallas, with the brand taken from the logo and flyers (§3).
@@ -107,6 +107,7 @@ sisters travelling together. The website should feel like the Instagram feed com
 | FR-5.5 | Upcoming events offer **Add to calendar** (downloads an `.ics` file; all-day if no time is given). |
 | FR-5.6 | Past/upcoming status and the "Next" ribbon are computed from the date, never typed by hand. |
 | FR-5.7 | On phones the flyer wall is a horizontal, swipeable row (scroll-snap) instead of a long column. |
+| FR-5.8 | **Gatherings that last several days** (a retreat, a camp): an optional `endDate` is the last day. The flyer, the details and the Friday Letter show the range (e.g. 18–21), the calendar file covers every day, and the gathering stays *Upcoming* ("happening now") until its last day is over. |
 
 ### FR-6 Tonight's moon (Hijri calendar)
 | ID | Requirement |
@@ -202,7 +203,7 @@ It is **generated automatically from `content.js`**, so the maintainer never wri
 | `motto` | list of short phrases for the banner |
 | `pillars` | `[{ icon, title, text, examples[] }]` |
 | `highlights` | `[{ title, cover (emoji), slides[{ heading, text }] }]` |
-| `events` | `[{ date:"YYYY-MM-DD", time?:"HH:MM-HH:MM", title, place, theme, description, link?, rsvp?, recap? }]` |
+| `events` | `[{ date:"YYYY-MM-DD", endDate?:"YYYY-MM-DD", time?:"HH:MM-HH:MM", title, place, theme, description, link?, rsvp?, recap? }]` |
 | `team` | `[{ name, role, photo? }]`, may be empty |
 | `partners` | `[{ name, url? }]` |
 | `newsletter` | `{ paused, buttondownUsername, defaultRsvp, greeting{arabic,text}, reminders[{title,text,arabic?}], notes[{date,text}], recapDays, lookAheadDays }` |

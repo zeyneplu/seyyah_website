@@ -106,11 +106,22 @@ window.SEYYAH = {
   // Gatherings. Order does not matter — they are sorted automatically.
   // theme = which flyer design to use:
   //   sea · botanical · night · sky · toile · gingham · candy · dawn · lantern · blush
+  // A gathering that lasts several days (a retreat, a camp): add  endDate: "YYYY-MM-DD"  (its last day).
   // Optional extras used by the Friday Letter:
   //   rsvp:  "https://forms.gle/…"   a sign-up link just for this gathering
   //   recap: "Thank you to everyone who came…"   one line shown the Friday after it happened
   // Never publish a private address — write "Shared in our WhatsApp" instead.
   events: [
+    {
+      date: "2026-12-18",
+      endDate: "2026-12-21",
+      title: "Winter Retreat for College Girls",
+      place: "Location shared on RSVP",
+      theme: "sea",
+      description: "Three cozy winter days of good books, warm drinks, deep talks and new friendships. In partnership with Raindrop Education.",
+      rsvp: "https://docs.google.com/forms/d/13SatNCfnWp5wms6PGwJZok2C8127hu6gIU-jIa21gyw/viewform",
+      link: "https://docs.google.com/forms/d/13SatNCfnWp5wms6PGwJZok2C8127hu6gIU-jIa21gyw/viewform",
+    },
     {
       date: "2026-11-24",
       title: "Annual Reading Competition",
@@ -227,7 +238,9 @@ window.SEYYAH = {
     ],
     // A personal note from the board, shown only in the letter of that exact Friday.
     // Example: { date: "2026-11-27", text: "Thank you for a beautiful fall — exam week du'as to all of you!" }
-    notes: [],
+    notes: [
+      { date: "2026-12-11", text: "It's that time of the year! Our Winter Retreat for college girls is open for RSVP: three cozy days of good books, warm drinks and deep talks. We would love to see you there." },
+    ],
   },
 
   // TODO (Q4): leave empty to hide the team section. Example entry:

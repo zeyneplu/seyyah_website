@@ -87,7 +87,8 @@
     return end ? `${formatClock(e.when, start)} – ${formatClock(e.when, end)}` : formatClock(e.when, start);
   }
 
-  const daysWord = (n) => (n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`);
+  // n = days until the first day. Negative means a several-day gathering has already started (FR-5.8).
+  const daysWord = (n) => (n < 0 ? "happening now" : n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`);
 
   /** Tiny deterministic random numbers, so the stars are in the same place every visit. */
   function seededRandom(seed) {
@@ -111,9 +112,13 @@
   const DAY = 24 * 60 * 60 * 1000;
 
   // We store facts (dates) and derive conclusions (status) — so nothing goes stale.
-  const allEvents = (C.events || []).map((e) => ({ ...e, when: parseDate(e.date) }));
-  const upcoming = allEvents.filter((e) => e.when >= today).sort((a, b) => a.when - b.when);
-  const past = allEvents.filter((e) => e.when < today).sort((a, b) => b.when - a.when);
+  // "when" = first day, "end" = last day (the same day unless endDate is given, FR-5.8).
+  // A gathering only becomes "past" once its LAST day is over, so a retreat never
+  // shows as past while the sisters are still there.
+  const allEvents = (C.events || []).map((e) => ({ ...e, when: parseDate(e.date), end: parseDate(e.endDate || e.date) }));
+  const isMultiDay = (e) => e.end > e.when;
+  const upcoming = allEvents.filter((e) => e.end >= today).sort((a, b) => a.when - b.when);
+  const past = allEvents.filter((e) => e.end < today).sort((a, b) => b.when - a.when);
   upcoming.forEach((e, i) => (e.status = i === 0 ? "next" : "upcoming"));
   past.forEach((e) => (e.status = "past"));
   const events = [...upcoming, ...past]; // FR-5.2: soonest first, then most recent past
@@ -384,6 +389,26 @@
 
   /* ▸ Gatherings (FR-5) -------------------------------------------------- */
 
+  /** The three lines of the date on a flyer. Several days → "FRI – MON / 18–21 / DECEMBER 2026" (FR-5.8). */
+  function flyerDate(e) {
+    if (!isMultiDay(e)) {
+      return [formatDate(e.when, { weekday: "long" }), e.when.getDate(), formatDate(e.when, { month: "long", year: "numeric" })];
+    }
+    const sameMonth = e.when.getMonth() === e.end.getMonth() && e.when.getFullYear() === e.end.getFullYear();
+    return [
+      `${formatDate(e.when, { weekday: "short" })} – ${formatDate(e.end, { weekday: "short" })}`,
+      `${e.when.getDate()}–${e.end.getDate()}`,
+      sameMonth
+        ? formatDate(e.when, { month: "long", year: "numeric" })
+        : `${formatDate(e.when, { month: "short" })} – ${formatDate(e.end, { month: "short", year: "numeric" })}`,
+    ];
+  }
+  /** "Friday, December 18, 2026", or for several days "Fri, Dec 18 – Mon, Dec 21, 2026". */
+  const whenText = (e) =>
+    isMultiDay(e)
+      ? `${formatDate(e.when, { weekday: "short", month: "short", day: "numeric" })} – ${formatDate(e.end, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}`
+      : formatDate(e.when);
+
   function renderFlyers(filter = "all") {
     const list = events.filter((e) =>
       filter === "all" ? true : filter === "past" ? e.status === "past" : e.status !== "past"
@@ -398,9 +423,7 @@
               h("span", { class: "flyer-brand" }, C.site.name),
               h("span", { class: "flyer-title" }, e.title),
               h("span", { class: "flyer-date" },
-                h("span", { class: "fd-wd" }, formatDate(e.when, { weekday: "long" })),
-                h("span", { class: "fd-day" }, e.when.getDate()),
-                h("span", { class: "fd-mon" }, formatDate(e.when, { month: "long", year: "numeric" }))
+                ...flyerDate(e).map((text, i) => h("span", { class: ["fd-wd", "fd-day", "fd-mon"][i] }, text))
               ),
               e.time ? h("span", { class: "flyer-time" }, timeRange(e)) : null,
               h("span", { class: "flyer-place" }, e.place)
@@ -427,7 +450,7 @@
     $("#details-status").textContent =
       e.status === "past" ? "Past gathering" : `${STATUS[e.status]} gathering · ${daysWord(days)}`;
     $("#details-title").textContent = e.title;
-    $("#details-when").textContent = [formatDate(e.when), timeRange(e)].filter(Boolean).join(" · ");
+    $("#details-when").textContent = [whenText(e), timeRange(e)].filter(Boolean).join(" · ");
     $("#details-where").textContent = e.place;
     $("#details-desc").textContent = e.description || "";
     $("#details-ics").hidden = e.status === "past";
@@ -449,10 +472,10 @@
     if (e.time) {
       const [a, b] = e.time.split("-");
       start = `DTSTART:${ymd(e.when)}T${a.replace(":", "")}00`;
-      end = `DTEND:${ymd(e.when)}T${(b || a).replace(":", "")}00`;
-    } else { // no time given → an all-day event
+      end = `DTEND:${ymd(e.end)}T${(b || a).replace(":", "")}00`;
+    } else { // no time given → an all-day event (the standard wants the day AFTER the last day as the end)
       start = `DTSTART;VALUE=DATE:${ymd(e.when)}`;
-      end = `DTEND;VALUE=DATE:${ymd(addDays(e.when, 1))}`;
+      end = `DTEND;VALUE=DATE:${ymd(addDays(e.end, 1))}`;
     }
     const slug = e.title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
