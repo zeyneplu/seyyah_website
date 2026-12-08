@@ -11,7 +11,7 @@
 > Each requirement has an ID (e.g. `FR-3.2`) so commits and pull requests can refer to it.
 
 ### Changelog
-- **v2.2:** added FR-1.4 (link previews) and FR-5.8 (gatherings that last several days, `endDate`). FR-9.7: the email's "Read online" link now opens that Friday's own page.
+- **v2.2:** added FR-1.4 (link previews) and FR-5.8 (gatherings that last several days, `endDate`). New flyer theme `frost` (Winter Retreat). FR-9.7: the email's "Read online" link now opens that Friday's own page.
 - **v2.1:** added FR-9 *The Friday Letter*, a weekly Jumu'ah newsletter, plus NFR-4.4/4.5 and NFR-5.2.
 - **v2:** v1 invented a "travel club" identity. v2 is based on the real society as shown on
   Instagram: a sisterhood for Muslim women in Dallas, with the brand taken from the logo and flyers (§3).
@@ -100,7 +100,7 @@ sisters travelling together. The website should feel like the Instagram feed com
 ### FR-5 Gatherings: "flyer wall"
 | ID | Requirement |
 |---|---|
-| FR-5.1 | Every event appears as a mini flyer whose design echoes its real Instagram flyer (gingham picnic, Itikaf night, botanical fall, …). The theme is chosen per event in `content.js`. |
+| FR-5.1 | Every event appears as a mini flyer whose design echoes its real Instagram flyer (gingham picnic, Itikaf night, botanical fall, frosty winter retreat, …). The theme is chosen per event in `content.js`. |
 | FR-5.2 | Upcoming events come first (soonest first), then past events (most recent first). |
 | FR-5.3 | Filter: *Upcoming / Past / All*. The default is All. |
 | FR-5.4 | Clicking a flyer opens details: date, time, place, description, optional link. |
@@ -209,7 +209,7 @@ It is **generated automatically from `content.js`**, so the maintainer never wri
 | `newsletter` | `{ paused, buttondownUsername, defaultRsvp, greeting{arabic,text}, reminders[{title,text,arabic?}], notes[{date,text}], recapDays, lookAheadDays }` |
 | `site.url` | the public address of the website (needed for links and the logo in emails) |
 
-Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `gingham`, `candy`, `dawn`, `lantern`, `blush`.
+Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `gingham`, `candy`, `dawn`, `lantern`, `blush`, `frost`.
 
 ## 8. Acceptance criteria
 
@@ -218,7 +218,7 @@ Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `g
 - [x] `node scripts/check-content.mjs` passes, and fails on a bad date, time or theme.
 - [x] Keyboard-only walkthrough works, including the story viewer and the event dialog.
 - [x] No console errors and no horizontal scroll.
-- [ ] Pushing to the default branch publishes the site.
+- [x] Pushing to the default branch publishes the site.
 - [x] A Friday letter is generated from content alone, with the right past/upcoming events, and passes a visual check at 600 px and on a phone.
 - [x] Running the workflow without an API key publishes the web version and does not fail.
 - [x] The email request to the service is correct (checked against a local mock server), and is not repeated for the same Friday.
@@ -235,7 +235,7 @@ Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `g
 | Q6 | Contact email? | Hidden; Instagram DM |
 | Q7 | Descriptions of the highlights (Nights of Wisdom etc.) are drafted from the flyers. Please review the wording. | Draft |
 | Q8 | Custom domain? | `github.io` address |
-| Q9 | Create the Buttondown account. What username (e.g. `seyyah`), and which club email should replies go to? | Not set; sign-up form hidden |
+| Q9 | ~~Create the Buttondown account.~~ Done: username `seyyah`, sign-up form is live. Still open: which club email should replies go to? | Buttondown default |
 | Q10 | Send time: Friday ~8 AM Dallas time OK? (before Jumu'ah prayer) | 8:17 AM CDT / 7:17 AM CST |
 | Q11 | Please have the board review the Friday reminders (religious wording). | Draft of 5 reminders |
 

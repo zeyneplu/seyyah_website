@@ -28,7 +28,7 @@ python3 -m http.server 8000
 |---|---|
 | Announce a new gathering | Copy one `{ ... }` block in `events`, paste it, change the fields. `date: "YYYY-MM-DD"`, `time: "18:00-21:00"` (24-hour, optional). |
 | Announce a retreat or camp (several days) | Same as above, plus `endDate: "YYYY-MM-DD"` for the last day. It shows as "18–21" and stays in "Upcoming" until the last day is over. |
-| Pick the flyer design | Set `theme` to one of `sea`, `botanical`, `night`, `sky`, `toile`, `gingham`, `candy`, `dawn`, `lantern`, `blush`. Pick the one closest to your Instagram flyer. |
+| Pick the flyer design | Set `theme` to one of `sea`, `botanical`, `night`, `sky`, `toile`, `gingham`, `candy`, `dawn`, `lantern`, `blush`, `frost`. Pick the one closest to your Instagram flyer. |
 | Mark an event as done | Nothing! Once the date passes, it moves to "Past" on its own, and the "Next" ribbon moves too. |
 | Edit a highlight story | Change the `slides` of an entry in `highlights`. |
 | Show the team | Add people to `team`. With an empty list the section stays hidden. |

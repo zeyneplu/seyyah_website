@@ -366,6 +366,16 @@ img { max-width: 100%; display: block; }
     radial-gradient(circle at 85% 8%, #D4A445 0 3px, transparent 4px),
     linear-gradient(180deg, #CFE2F6, #BFD5E9);
 }
+.flyer--frost {      /* Winter Retreat: powder-blue sky from the logo, white snow sparkles, navy type */
+  --f-ink: #1B3A5C; --f-accent: #1B3A5C; --f-motif: "❄️";
+  background:
+    radial-gradient(circle at 14% 12%, #FFFFFF 0 2px, transparent 3px),
+    radial-gradient(circle at 82% 9%, #FFFFFF 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 68% 26%, #FFFFFF 0 1px, transparent 2px),
+    radial-gradient(circle at 24% 84%, #FFFFFF 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 90% 62%, #FFFFFF 0 2px, transparent 3px),
+    linear-gradient(180deg, #EEF4FA, #BFD5E9);
+}
 .flyer--blush {      /* Muharram / Eid Mubarak: pink with gold sparkles */
   --f-ink: #6B2340; --f-accent: #6B2340; --f-title: var(--font-script); --f-motif: "✨";
   background: linear-gradient(180deg, #F4B6C6, #F8D3DD);

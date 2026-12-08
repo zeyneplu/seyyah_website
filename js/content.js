@@ -105,7 +105,7 @@ window.SEYYAH = {
 
   // Gatherings. Order does not matter — they are sorted automatically.
   // theme = which flyer design to use:
-  //   sea · botanical · night · sky · toile · gingham · candy · dawn · lantern · blush
+  //   sea · botanical · night · sky · toile · gingham · candy · dawn · lantern · blush · frost
   // A gathering that lasts several days (a retreat, a camp): add  endDate: "YYYY-MM-DD"  (its last day).
   // Optional extras used by the Friday Letter:
   //   rsvp:  "https://forms.gle/…"   a sign-up link just for this gathering
@@ -117,7 +117,7 @@ window.SEYYAH = {
       endDate: "2026-12-21",
       title: "Winter Retreat for College Girls",
       place: "Location shared on RSVP",
-      theme: "sea",
+      theme: "frost",
       description: "Three cozy winter days of good books, warm drinks, deep talks and new friendships. In partnership with Raindrop Education.",
       rsvp: "https://docs.google.com/forms/d/13SatNCfnWp5wms6PGwJZok2C8127hu6gIU-jIa21gyw/viewform",
       link: "https://docs.google.com/forms/d/13SatNCfnWp5wms6PGwJZok2C8127hu6gIU-jIa21gyw/viewform",

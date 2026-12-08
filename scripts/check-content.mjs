@@ -20,7 +20,7 @@ try {
 }
 
 // 2. Small helpers
-const THEMES = ["sea", "botanical", "night", "sky", "toile", "gingham", "candy", "dawn", "lantern", "blush"];
+const THEMES = ["sea", "botanical", "night", "sky", "toile", "gingham", "candy", "dawn", "lantern", "blush", "frost"];
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isUrl = (v) => /^(https:\/\/|mailto:)/.test(v); // https only: safe in emails, no "javascript:" tricks
 function isTimeRange(s) {
