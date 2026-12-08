@@ -2,15 +2,16 @@
 
 | | |
 |---|---|
-| **Status** | v2.1 — v2 (from Instagram) + the Friday Letter newsletter (FR-9) |
+| **Status** | v2.2 — v2 (from Instagram) + the Friday Letter newsletter (FR-9) + link previews (FR-1.4) |
 | **Owner / maintainer** | Single maintainer (student), assisted by Claude Code |
-| **Last updated** | 2026-11-21 |
+| **Last updated** | 2026-12-08 |
 
 > **How to use this file:** this is the source of truth for *what* the site must do.
 > Before adding a feature, add or change a requirement here first, then build it.
 > Each requirement has an ID (e.g. `FR-3.2`) so commits and pull requests can refer to it.
 
 ### Changelog
+- **v2.2:** added FR-1.4 (link previews). FR-9.7: the email's "Read online" link now opens that Friday's own page.
 - **v2.1:** added FR-9 *The Friday Letter*, a weekly Jumu'ah newsletter, plus NFR-4.4/4.5 and NFR-5.2.
 - **v2:** v1 invented a "travel club" identity. v2 is based on the real society as shown on
   Instagram: a sisterhood for Muslim women in Dallas, with the brand taken from the logo and flyers (§3).
@@ -72,6 +73,7 @@ sisters travelling together. The website should feel like the Instagram feed com
 | FR-1.1 | A sticky top bar with the **real logo** and links to each section. Collapses to a menu on phones. |
 | FR-1.2 | Day / night theme toggle. Day = powder-blue sky, night = Itikaf navy & gold. Follows the device setting by default and remembers the choice. |
 | FR-1.3 | Footer: Instagram link, partner(s) (e.g. Raindrop Education), current year. |
+| FR-1.4 | **Link previews:** when the site's address is shared (WhatsApp, Instagram, iMessage), the preview shows the name, the bio line and the logo. The tags are fixed text in `index.html`, because preview robots do not run JavaScript. `check-content.mjs` checks that their address matches `site.url`. |
 
 ### FR-2 Hero: "the logo, alive"
 | ID | Requirement |
@@ -139,7 +141,7 @@ It is **generated automatically from `content.js`**, so the maintainer never wri
 | FR-9.4 | **This week at Seyyah (past):** gatherings from the last 7 days, with an optional `recap` line ("Thank you to the 30 sisters who came…"). The section is left out if there were none. |
 | FR-9.5 | **Coming up (future):** upcoming gatherings in the next ~6 weeks (max 4): date, time, place, description and an **RSVP button**. Link = the event's own `rsvp` link, or else the default RSVP (Instagram DM). |
 | FR-9.6 | A countdown line (e.g. "79 days until Ramadan"), reusing the FR-6 Hijri logic. |
-| FR-9.7 | **Web version:** every letter is also published on the site (`newsletter/latest.html`, plus an archive page per Friday and an index), so it can be shared on Instagram/WhatsApp even before email is set up. |
+| FR-9.7 | **Web version:** every letter is also published on the site (`newsletter/latest.html`, plus an archive page per Friday and an index), so it can be shared on Instagram/WhatsApp even before email is set up. The email's "Read online" link opens **that Friday's own page**, so an old email never shows a newer letter. |
 | FR-9.8 | **Sign-up on the website:** a "Friday Letter" section with an email form (double opt-in handled by the email service) and a link to the latest letter. The form is hidden until the service is configured. |
 | FR-9.9 | **Safe operation:** manual runs default to creating a *draft* for review. A letter is never emailed twice for the same Friday (a log records sent letters). `newsletter.paused: true` skips weeks, e.g. during a summer break. |
 | FR-9.10 | **Local preview:** `node scripts/newsletter.mjs [--date YYYY-MM-DD]` writes `newsletter/preview.html` to look at before Friday. |

@@ -3,7 +3,8 @@
 // It loads js/content.js the same way the browser does and checks for common mistakes.
 // Exit code 0 = all good, 1 = something to fix (CI uses this to stop a broken deploy).
 
-import { loadContent, isRealDate } from "./lib/content.mjs";
+import { readFileSync } from "node:fs";
+import { ROOT, loadContent, isRealDate } from "./lib/content.mjs";
 
 const errors = [];
 const fail = (msg) => errors.push(msg);
@@ -67,6 +68,18 @@ requireFields(C.join, "join", ["label", "text"]);
 if (!Array.isArray(C.team)) fail("team must be a list (it may be empty: [])");
 else requireFields(C.team, "team", ["name", "role"]);
 requireFields(C.partners || [], "partners", ["name"]);
+
+// Link previews (FR-1.4): the site's address is written twice, in content.js and in the
+// preview tags of index.html (robots can't run JavaScript). Make sure the two agree.
+if (isText(C.site?.url)) {
+  const page = readFileSync(new URL("index.html", ROOT), "utf8");
+  const tags = { "og:url": C.site.url, "og:image": `${C.site.url}assets/logo.png` };
+  for (const [tag, expected] of Object.entries(tags)) {
+    if (!page.includes(`<meta property="${tag}" content="${expected}"`))
+      fail(`index.html: the "${tag}" preview tag should be "${expected}" (it must match site.url)`);
+  }
+  if (!page.includes(`<link rel="canonical" href="${C.site.url}"`)) fail(`index.html: the canonical link should be "${C.site.url}" (it must match site.url)`);
+}
 
 // The Friday Letter (FR-9)
 const N = C.newsletter;

@@ -203,13 +203,14 @@ function renderLetter(l, base) {
     </td></tr></table>`, "20px 28px 0"));
   }
 
-  // Footer
+  // Footer. "Read online" (emails only) opens this Friday's own page rather than latest.html,
+  // so someone opening an old email still sees that letter (FR-9.7).
   rows.push(`<tr><td align="center" style="padding:28px 28px 32px;">
     <p style="${t(20, SERIF, `font-style:italic;color:${COLOR.navy};margin-bottom:12px;`)}">${esc((C.motto || []).join(" · "))} ♡</p>
     <p style="${t(13, SANS, `color:${COLOR.navy};margin-bottom:8px;`)}">
       <a href="${esc(base)}" style="color:${COLOR.navy};">Website</a> &nbsp;·&nbsp;
       <a href="${esc(C.site.instagram)}" style="color:${COLOR.navy};">Instagram</a>
-      ${base.startsWith("http") ? `&nbsp;·&nbsp; <a href="${esc(base)}newsletter/latest.html" style="color:${COLOR.navy};">Read online</a>` : ""}
+      ${base.startsWith("http") ? `&nbsp;·&nbsp; <a href="${esc(base)}newsletter/${esc(l.date)}.html" style="color:${COLOR.navy};">Read online</a>` : ""}
     </p>
     <p style="${t(11, SANS, `color:${COLOR.soft};`)}">You are receiving the Friday Letter from ${esc(C.site.name)} because you signed up on our website.</p>
   </td></tr>`);

@@ -125,6 +125,10 @@ The key idea is the **separation of content, logic and presentation**: `content.
 2. Merge into `main`. The workflow checks `content.js`, then publishes.
 3. The site appears at `https://<your-username>.github.io/seyyah_website/`.
 
+If the address ever changes (for example a custom domain), update it in two places: `site.url` in
+`js/content.js` and the link-preview tags near the top of `index.html` (FR-1.4). The content check tells
+you if they disagree.
+
 ## Things worth learning from this code
 
 These are the interesting parts of `js/main.js`, in order:
