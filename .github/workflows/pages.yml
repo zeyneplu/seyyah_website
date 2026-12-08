@@ -1,10 +1,12 @@
-# Publishes the site to GitHub Pages on every push to main (NFR-5.1).
+# Publishes the site to GitHub Pages on every push to the default branch (NFR-5.1).
+# "Default branch" = the repository's main line, normally called "main". We ask GitHub
+# which branch that is instead of writing its name here, so publishing keeps working
+# whatever the branch is called, and after a rename.
 # One-time setup: GitHub repo → Settings → Pages → Source: "GitHub Actions".
 name: Deploy site
 
 on:
-  push:
-    branches: [main]
+  push:                  # every push runs the content check; only the default branch deploys (see "deploy")
   pull_request:          # on PRs we only run the content check, no deploy
   workflow_dispatch:     # lets you run it by hand from the Actions tab
   workflow_call:         # lets the Friday Letter workflow redeploy after it archives a letter
@@ -15,7 +17,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # One queue per branch, so a check on a side branch can never cancel a real deploy.
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,7 +34,11 @@ jobs:
 
   deploy:
     needs: check
-    if: github.event_name != 'pull_request'
+    # Never from a PR. A push deploys only when it is on the default branch;
+    # manual runs and the Friday Letter (which only run from the default branch) always deploy.
+    if: >-
+      github.event_name != 'pull_request' &&
+      (github.event_name != 'push' || github.ref_name == github.event.repository.default_branch)
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -189,7 +189,7 @@ It is **generated automatically from `content.js`**, so the maintainer never wri
 ### NFR-5 Hosting
 | ID | Requirement |
 |---|---|
-| NFR-5.1 | Deployed to GitHub Pages by GitHub Actions on every push to `main`. |
+| NFR-5.1 | Deployed to GitHub Pages by GitHub Actions on every push to the repository's default branch (normally `main`). Pushes to other branches only run the content check. |
 | NFR-5.2 | The Friday workflow commits each letter to the archive. This (a) keeps a history and (b) counts as repository activity, because GitHub disables scheduled workflows in public repos after 60 days without any. |
 | NFR-5.3 | Email is sent through **Buttondown** (free up to 100 subscribers; API on all plans; handles unsubscribe and double opt-in). The sending code is one small function, so switching provider later is easy. |
 
@@ -218,7 +218,7 @@ Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `g
 - [x] `node scripts/check-content.mjs` passes, and fails on a bad date, time or theme.
 - [x] Keyboard-only walkthrough works, including the story viewer and the event dialog.
 - [x] No console errors and no horizontal scroll.
-- [ ] Pushing to `main` publishes the site.
+- [ ] Pushing to the default branch publishes the site.
 - [x] A Friday letter is generated from content alone, with the right past/upcoming events, and passes a visual check at 600 px and on a phone.
 - [x] Running the workflow without an API key publishes the web version and does not fail.
 - [x] The email request to the service is correct (checked against a local mock server), and is not repeated for the same Friday.

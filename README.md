@@ -123,7 +123,8 @@ The key idea is the **separation of content, logic and presentation**: `content.
 ## Publishing (one-time setup)
 
 1. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Merge into `main`. The workflow checks `content.js`, then publishes.
+2. Push to the default branch (normally `main`). The workflow checks `content.js`, then publishes.
+   Pushes to any other branch only run the check.
 3. The site appears at `https://<your-username>.github.io/seyyah_website/`.
 
 If the address ever changes (for example a custom domain), update it in two places: `site.url` in
