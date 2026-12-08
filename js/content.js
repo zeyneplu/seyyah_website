@@ -103,6 +103,22 @@ window.SEYYAH = {
     },
   ],
 
+  // HALAQA NIGHTS (FR-10) — our regular circle. It is not in "events" below because it
+  // comes back on the same evening every time, instead of happening once.
+  // day = the weekday it is on now (spelled out, e.g. "Sunday"): it lights up in the week strip.
+  // previousDay + note = only while people still need to hear that the day changed; delete both later.
+  // Delete this whole block (or put // in front of it) to hide the section.
+  // TODO (Q12): add the time to "when" (e.g. "Sunday evenings · 7:00 PM") and review the wording.
+  halaqa: {
+    title: "Halaqa Nights",
+    day: "Sunday",
+    previousDay: "Monday",
+    when: "Sunday evenings",
+    place: "Shared in our WhatsApp", // never a private address (NFR-4.3)
+    text: "Our halaqa circle: an evening of Qur'an, reflection and meaningful dialogue among sisters. Every sister is welcome, whether it is your first halaqa or your fiftieth.",
+    note: "We used to meet on Mondays. Halaqa nights are now on Sunday evenings.",
+  },
+
   // Gatherings. Order does not matter — they are sorted automatically.
   // theme = which flyer design to use:
   //   sea · botanical · night · sky · toile · gingham · candy · dawn · lantern · blush · frost

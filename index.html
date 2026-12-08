@@ -58,6 +58,7 @@
       <nav id="nav-links" class="nav-links" aria-label="Sections">
         <a href="#about">About</a>
         <a href="#highlights">Highlights</a>
+        <a href="#halaqa" id="nav-halaqa" hidden>Halaqa</a>
         <a href="#gatherings">Gatherings</a>
         <a href="#moon">Moon</a>
         <a href="#letter">Letter</a>
@@ -159,6 +160,30 @@
           <p class="lead">Tap a circle to watch the story.</p>
         </header>
         <ul class="highlight-row" id="highlight-row"></ul>
+      </div>
+    </section>
+
+    <!-- ===================== HALAQA NIGHTS (FR-10) ===================== -->
+    <!-- Hidden until main.js finds a "halaqa" block in content.js (FR-10.4). -->
+    <section id="halaqa" class="section" hidden>
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">our circle</p>
+          <h2 data-bind="halaqa.title">Halaqa Nights</h2>
+        </header>
+        <article class="halaqa reveal">
+          <div class="halaqa-rhythm">
+            <!-- The week strip is a picture of the text below it, so screen readers skip it. -->
+            <ul class="week" id="halaqa-week" aria-hidden="true"></ul>
+            <p class="halaqa-when" data-bind="halaqa.when"></p>
+            <p class="halaqa-note" id="halaqa-note" hidden></p>
+          </div>
+          <div class="halaqa-info">
+            <p class="halaqa-text" data-bind="halaqa.text"></p>
+            <p class="halaqa-place"><span aria-hidden="true">📍</span> <span data-bind="halaqa.place"></span></p>
+            <a class="btn btn-primary join-link" href="#" target="_blank" rel="noopener">Join the circle</a>
+          </div>
+        </article>
       </div>
     </section>
 

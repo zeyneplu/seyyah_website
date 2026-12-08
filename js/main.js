@@ -9,6 +9,7 @@
    ▸ Render          one function per section
    ▸ Porthole        the animated logo scene (FR-2)
    ▸ Story viewer    Instagram-style highlights (FR-4)
+   ▸ Halaqa nights   the regular circle and its week strip (FR-10)
    ▸ Gatherings      flyer wall, details dialog, calendar file (FR-5)
    ▸ Moon            Hijri date, moon phase, countdowns (FR-6)
    ▸ Friday Letter   newsletter sign-up form (FR-9.8)
@@ -387,6 +388,39 @@
     closeOnBackdrop(dialog);
   }
 
+  /* ▸ Halaqa nights (FR-10) ---------------------------------------------- */
+
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  /**
+   * The section stays hidden unless content.js has a "halaqa" block (FR-10.4).
+   * The week strip is built from one fact, the weekday's name, so changing the
+   * day in content.js moves the highlight by itself.
+   */
+  function renderHalaqa() {
+    const H = C.halaqa;
+    if (!H) return;
+    $("#halaqa").hidden = false;
+    $("#nav-halaqa").hidden = false;
+
+    $("#halaqa-week").replaceChildren(
+      ...WEEKDAYS.map((day) => {
+        const now = day === H.day;
+        const before = !now && day === H.previousDay; // FR-10.3: where it used to be
+        return h("li", { class: now ? "is-on" : before ? "was-on" : null },
+          h("span", { class: "week-dot" }, now ? "☾" : day[0]),
+          h("span", { class: "week-tag" }, now ? day.slice(0, 3) : before ? "before" : "")
+        );
+      })
+    );
+
+    if (H.note) {
+      const note = $("#halaqa-note");
+      note.textContent = H.note;
+      note.hidden = false;
+    }
+  }
+
   /* ▸ Gatherings (FR-5) -------------------------------------------------- */
 
   /** The three lines of the date on a flyer. Several days → "FRI – MON / 18–21 / DECEMBER 2026" (FR-5.8). */
@@ -644,6 +678,7 @@
   renderMotto();
   renderPillars();
   renderHighlights();
+  renderHalaqa();
   renderFlyers("all");
   renderTeam();
   renderInvite();

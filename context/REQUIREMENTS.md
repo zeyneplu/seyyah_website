@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | v2.2 — v2 (from Instagram) + the Friday Letter newsletter (FR-9) + link previews (FR-1.4) |
+| **Status** | v2.3 — v2 (from Instagram) + the Friday Letter (FR-9) + link previews (FR-1.4) + Halaqa Nights (FR-10) |
 | **Owner / maintainer** | Single maintainer (student), assisted by Claude Code |
 | **Last updated** | 2026-12-08 |
 
@@ -11,6 +11,7 @@
 > Each requirement has an ID (e.g. `FR-3.2`) so commits and pull requests can refer to it.
 
 ### Changelog
+- **v2.3:** added FR-10 *Halaqa Nights*, a section for the regular halaqa (now Sunday evenings, previously Mondays).
 - **v2.2:** added FR-1.4 (link previews) and FR-5.8 (gatherings that last several days, `endDate`). New flyer theme `frost` (Winter Retreat). FR-9.7: the email's "Read online" link now opens that Friday's own page.
 - **v2.1:** added FR-9 *The Friday Letter*, a weekly Jumu'ah newsletter, plus NFR-4.4/4.5 and NFR-5.2.
 - **v2:** v1 invented a "travel club" identity. v2 is based on the real society as shown on
@@ -148,6 +149,17 @@ It is **generated automatically from `content.js`**, so the maintainer never wri
 | FR-9.10 | **Local preview:** `node scripts/newsletter.mjs [--date YYYY-MM-DD]` writes `newsletter/preview.html` to look at before Friday. |
 | FR-9.11 | Email-safe HTML: table layout, inline styles, max 600 px wide, brand colours, readable in Gmail/Apple Mail/Outlook and on phones. Arabic text marked `dir="rtl"`. |
 
+### FR-10 Halaqa Nights (the regular circle)
+The halaqa is not a one-off event like the gatherings in FR-5: it comes back on the same evening
+of the week. So it gets its own section instead of a flyer that would be "past" the next day.
+
+| ID | Requirement |
+|---|---|
+| FR-10.1 | A "Halaqa Nights" section between Highlights and Gatherings: which evening it is, a short description, where, and a button to join. It has a link in the top bar. |
+| FR-10.2 | A small **week strip** (S M T W T F S) marks the halaqa day, so the rhythm is visible at a glance. It is decoration only; the same information is written as text. |
+| FR-10.3 | **When the day changes:** an optional `previousDay` is shown on the strip as "before", with an optional `note` (e.g. "We used to meet on Mondays"). Remove both once everyone knows. |
+| FR-10.4 | The section and its top-bar link are hidden when `halaqa` is not set in `content.js`. The place follows NFR-4.3: never a private address. |
+
 ---
 
 ## 6. Non-functional requirements
@@ -204,6 +216,7 @@ It is **generated automatically from `content.js`**, so the maintainer never wri
 | `pillars` | `[{ icon, title, text, examples[] }]` |
 | `highlights` | `[{ title, cover (emoji), slides[{ heading, text }] }]` |
 | `events` | `[{ date:"YYYY-MM-DD", endDate?:"YYYY-MM-DD", time?:"HH:MM-HH:MM", title, place, theme, description, link?, rsvp?, recap? }]` |
+| `halaqa` | `{ title, day:"Sunday", previousDay?:"Monday", when, place, text, note? }`, optional: leave it out to hide the section |
 | `team` | `[{ name, role, photo? }]`, may be empty |
 | `partners` | `[{ name, url? }]` |
 | `newsletter` | `{ paused, buttondownUsername, defaultRsvp, greeting{arabic,text}, reminders[{title,text,arabic?}], notes[{date,text}], recapDays, lookAheadDays }` |
@@ -238,6 +251,7 @@ Flyer themes (`events[].theme`): `sea`, `botanical`, `night`, `sky`, `toile`, `g
 | Q9 | ~~Create the Buttondown account.~~ Done: username `seyyah`, sign-up form is live. Still open: which club email should replies go to? | Buttondown default |
 | Q10 | Send time: Friday ~8 AM Dallas time OK? (before Jumu'ah prayer) | 8:17 AM CDT / 7:17 AM CST |
 | Q11 | Please have the board review the Friday reminders (religious wording). | Draft of 5 reminders |
+| Q12 | Halaqa Nights: what time on Sunday evenings, is it every week, and is it the same gathering as "Nights of Wisdom"? Please review the description too. | "Sunday evenings", no time; place shared in WhatsApp; draft wording |
 
 ## 10. Future ideas (backlog)
 

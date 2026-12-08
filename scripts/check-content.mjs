@@ -65,6 +65,17 @@ requireFields(C.events, "events", ["date", "title", "place", "theme"]);
   if (e.recap != null && !isText(e.recap)) fail(`${name} recap should be a sentence in quotes (or remove it)`);
 });
 
+// Halaqa Nights (FR-10). The block is optional: without it the section is simply hidden.
+if (C.halaqa != null) {
+  const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const H = C.halaqa;
+  for (const f of ["title", "when", "place", "text"]) if (!isText(H[f])) fail(`halaqa.${f} is missing`);
+  if (!WEEKDAYS.includes(H.day)) fail(`halaqa.day is "${H.day}" — write the weekday in full with a capital, e.g. "Sunday"`);
+  if (H.previousDay != null && !WEEKDAYS.includes(H.previousDay)) fail(`halaqa.previousDay is "${H.previousDay}" — write a weekday like "Monday", or remove the line`);
+  if (H.previousDay != null && H.previousDay === H.day) fail(`halaqa.previousDay is the same as halaqa.day — remove previousDay`);
+  if (H.note != null && !isText(H.note)) fail("halaqa.note should be a sentence in quotes (or remove it)");
+}
+
 if (!isText(C.occasions?.note)) fail("occasions.note is missing");
 requireFields(C.join, "join", ["label", "text"]);
 if (!Array.isArray(C.team)) fail("team must be a list (it may be empty: [])");
