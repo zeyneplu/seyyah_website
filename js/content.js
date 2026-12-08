@@ -221,8 +221,8 @@ window.SEYYAH = {
   // from the events above; you only touch this block to change the wording.
   newsletter: {
     paused: false, // true = skip sending (e.g. summer break)
-    // TODO (Q9): your Buttondown username, e.g. "seyyah". Leave "" to hide the sign-up form.
-    buttondownUsername: "",
+    // Your Buttondown username (the end of buttondown.com/seyyah). Set it to "" to hide the sign-up form.
+    buttondownUsername: "seyyah",
     // Where the RSVP button goes when an event has no "rsvp" link of its own (Instagram DM).
     defaultRsvp: "https://ig.me/m/seyyah.society",
     greeting: { arabic: "جُمُعَة مُبَارَكَة", text: "Jumu'ah Mubarak, dear sisters" },
